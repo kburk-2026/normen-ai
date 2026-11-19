@@ -203,8 +203,11 @@ function SaveResult({ score, band, capped }: { score: number; band: FitBand; cap
       </p>
     );
 
-  const target = preset ?? projects.find((p) => p.id === chosen) ?? projects[0];
+  // Opened from a project, it saves there. Otherwise nothing is picked until the user chooses,
+  // so a result never lands on a project (such as the demo) by default.
+  const target = preset ?? projects.find((p) => p.id === chosen);
   const save = () => {
+    if (!target) return;
     saveFitCheck(target.id, { score, band, capped, at: today() });
     setSavedTo({ id: target.id, name: target.name });
   };
@@ -223,13 +226,16 @@ function SaveResult({ score, band, capped }: { score: number; band: FitBand; cap
             </label>
             <select
               id={selectId}
-              value={target.id}
+              value={target?.id ?? ""}
               onChange={(e) => {
                 setChosen(e.target.value);
                 setSavedTo(undefined);
               }}
               className="max-w-full rounded-full bg-canvas px-3 py-1.5 text-ink ring-1 ring-line focus:outline-none focus-visible:ring-2 focus-visible:ring-orange"
             >
+              <option value="" disabled>
+                Choose a project
+              </option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -241,13 +247,13 @@ function SaveResult({ score, band, capped }: { score: number; band: FitBand; cap
         <button
           type="button"
           onClick={save}
-          disabled={savedTo?.id === target.id}
+          disabled={!target || savedTo?.id === target.id}
           className="rounded-full bg-orange px-4 py-1.5 font-medium text-orange-ink transition-colors hover:bg-orange-soft disabled:cursor-default disabled:bg-canvas disabled:font-normal disabled:text-faint"
         >
-          {savedTo?.id === target.id ? "Saved" : "Save result"}
+          {target && savedTo?.id === target.id ? "Saved" : "Save result"}
         </button>
       </div>
-      {target.fitCheck && !savedTo && (
+      {target?.fitCheck && !savedTo && (
         <p className="mt-2 text-xs text-faint">
           This replaces the result saved {formatDate(target.fitCheck.at)} ({target.fitCheck.score} out of 100). The old score stays
           in the project&apos;s changelog.
