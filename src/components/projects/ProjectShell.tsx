@@ -25,6 +25,7 @@ import Dialog, { primaryButton, quietButton } from "@/components/ui/Dialog";
 import Workbench from "@/components/workbench/Workbench";
 import { PHASES, type PhaseId } from "@/content/phases";
 import { PROJECT_STATUSES, projectKind, type Section } from "@/content/demo";
+import SaveProblem from "@/components/account/SaveProblem";
 import { ProjectScope, useProject, useWorkspace } from "@/state/ProjectProvider";
 import { phaseState } from "@/state/project";
 import { ProjectToolsProvider } from "./ProjectTools";
@@ -107,6 +108,8 @@ function Shell({ route }: { route: Route }) {
       <div className="mx-auto grid max-w-7xl gap-0 px-5 py-8 md:grid-cols-[260px_1fr] md:gap-8">
         <Sidebar route={route} />
         <div className="min-w-0 pt-6 md:pt-0">
+          {/* Section pages show the same message beside their own save status. */}
+          {route.kind !== "section" && <SaveProblem className="mb-4" />}
           {route.kind === "list" && <Workbench view="list" />}
           {route.kind === "board" && <Workbench view="board" />}
           {route.kind === "timeline" && <Workbench view="timeline" />}

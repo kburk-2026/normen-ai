@@ -16,6 +16,8 @@ import {
 } from "@tabler/icons-react";
 import Mascot from "@/components/Mascot";
 import Menu from "@/components/ui/Menu";
+import WorkspaceSwitcher from "@/components/account/WorkspaceSwitcher";
+import SaveProblem from "@/components/account/SaveProblem";
 import { PHASES } from "@/content/phases";
 import { ACTIVITIES } from "@/content/lifecycle";
 import { PROJECT_STATUSES, type Project, type ProjectStatus } from "@/content/demo";
@@ -67,6 +69,7 @@ export default function ProjectsHub() {
           >
             <IconDownload size={16} aria-hidden /> Back up
           </button>
+          {!ws.cloud && (
           <button
             type="button"
             onClick={() => fileInput.current?.click()}
@@ -74,6 +77,7 @@ export default function ProjectsHub() {
           >
             <IconUpload size={16} aria-hidden /> Restore
           </button>
+          )}
           <input
             ref={fileInput}
             type="file"
@@ -97,9 +101,13 @@ export default function ProjectsHub() {
         </div>
       </div>
 
+      <WorkspaceSwitcher />
       <p className="mt-3 max-w-2xl text-xs text-faint">
-        Projects are saved in this browser only. Back up now and then, and before clearing your browser data.
+        {ws.cloud
+          ? `Projects in ${ws.cloud.name} are saved online and shared with its members.`
+          : "Projects are saved in this browser only. Back up now and then, and before clearing your browser data."}
       </p>
+      <SaveProblem className="mt-3" />
       {restoreError && (
         <p role="alert" className="mt-3 rounded-xl bg-tan-bg px-3 py-2 text-sm text-tan-soft">
           {restoreError}
@@ -139,14 +147,16 @@ export default function ProjectsHub() {
         <div className="mt-8 flex max-w-xl items-start gap-4 rounded-2xl border border-dashed border-line p-5">
           <Mascot mood="wave" size={48} />
           <div className="text-sm">
-            <p>No projects yet. Start one, or bring back the demo to see how it works.</p>
+            <p>{ws.cloud ? "No projects in this workspace yet." : "No projects yet. Start one, or bring back the demo to see how it works."}</p>
             <div className="mt-3 flex flex-wrap gap-3">
               <button type="button" onClick={() => setCreating(true)} className="text-orange hover:text-orange-soft">
                 New project
               </button>
-              <button type="button" onClick={() => ws.resetDemo()} className="text-orange hover:text-orange-soft">
-                Restore the demo
-              </button>
+              {!ws.cloud && (
+                <button type="button" onClick={() => ws.resetDemo()} className="text-orange hover:text-orange-soft">
+                  Restore the demo
+                </button>
+              )}
             </div>
           </div>
         </div>

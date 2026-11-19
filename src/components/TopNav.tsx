@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV } from "@/content/nav";
 import Wordmark from "./Wordmark";
+import AccountMenu from "./account/AccountMenu";
 
 export default function TopNav() {
   const pathname = usePathname();
@@ -56,6 +57,7 @@ export default function TopNav() {
         >
           Run a Fit Check
         </Link>
+        <AccountMenu />
       </div>
     </header>
   );

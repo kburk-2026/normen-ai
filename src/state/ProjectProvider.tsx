@@ -17,19 +17,27 @@ import * as S from "./scorecard";
 import * as PL from "./pulse";
 import * as G from "./guardrails";
 import * as T from "./timeline";
+import type * as C from "./cloud";
 import { addLog, logEdit, phaseName } from "./log";
 
 // ---------- Workspace: every project, saved to localStorage ----------
 
-export type SaveState = "saved" | "saving" | "error";
+export type SaveState = "saved" | "saving" | "error" | "conflict" | "readonly";
 /** How long to wait after the last change before writing to storage. */
 const SAVE_DELAY_MS = 500;
+/** Where the projects on screen live: "local" (this browser) or a shared workspace's ID. */
+const SPACE_KEY = "normen:space";
+export const LOCAL_SPACE = "local";
+
+export type Session = { id: string; email: string };
 
 type WorkspaceValue = {
-  /** False until saved projects have been read from this browser. */
+  /** False until saved projects have been read from this browser or the shared workspace. */
   loaded: boolean;
-  /** "saving" while a change waits to be written; "error" when the browser refused to store it. */
+  /** "saving" while a change waits to be written; "error" or "conflict" when it could not be; "readonly" for viewers. */
   saveState: SaveState;
+  /** Why the last load or save failed, in plain language, or "". */
+  saveError: string;
   projects: Project[];
   getProject: (id: string) => Project | undefined;
   updateProject: (id: string, fn: (p: Project) => Project) => void;
@@ -40,56 +48,111 @@ type WorkspaceValue = {
   setProjectStatus: (id: string, status: ProjectStatus) => void;
   /** Save a Fit Check result to a project, replacing any earlier one. */
   saveFitCheck: (id: string, result: FitResult) => void;
-  /** Replace every project, from a backup file. */
+  /** Replace every project, from a backup file. This browser only. */
   replaceWorkspace: (ws: W.Workspace) => void;
   /** Put a sample project (the demo by default, or the case study) back to its seeded state, adding it back if it was deleted. */
   resetDemo: (id?: string) => void;
   workspace: W.Workspace;
+  /** The signed-in person, or null. */
+  session: Session | null;
+  /** Shared workspaces the signed-in person belongs to. */
+  workspaces: C.CloudWorkspace[];
+  /** LOCAL_SPACE or the open shared workspace's ID. */
+  space: string;
+  /** The open shared workspace, or undefined in this browser's own space. */
+  cloud: C.CloudWorkspace | undefined;
+  switchSpace: (space: string) => Promise<void>;
+  /** Re-read the open shared workspace, dropping changes that could not be saved. */
+  reloadSpace: () => Promise<void>;
+  createWorkspace: (name: string) => Promise<void>;
+  signOut: () => Promise<void>;
 };
 
 const WorkspaceContext = createContext<WorkspaceValue | null>(null);
 
+/** The cloud code loads only when someone signs in or has signed in before, so visitors never download it. */
+const loadCloud = () => import("./cloud");
+const hasSavedSession = () => {
+  try {
+    return Object.keys(localStorage).some((k) => k.startsWith("sb-") && k.includes("-auth-token"));
+  } catch {
+    return false;
+  }
+};
+
 /**
- * Holds all projects. Starts from the seed so the server and client render the
- * same thing, then loads this browser's saved workspace after mount (migrating
- * the phase 1 single-project save the first time).
+ * Holds all projects of the open space. Starts from the seed so the server and
+ * client render the same thing, then loads this browser's saved workspace after
+ * mount (migrating the phase 1 single-project save the first time). A signed-in
+ * person can switch to a shared workspace, whose projects load from and save to
+ * Supabase instead.
  */
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [ws, setWs] = useState<W.Workspace>(W.DEFAULT_WORKSPACE);
+  const [space, setSpace] = useState<string>(LOCAL_SPACE);
   const [loaded, setLoaded] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const [workspaces, setWorkspaces] = useState<C.CloudWorkspace[]>([]);
+  const [saveState, setSaveState] = useState<SaveState>("saved");
+  const [saveError, setSaveError] = useState("");
+  const synced = useRef<C.Synced>(new Map());
+  const syncing = useRef<Promise<unknown>>(Promise.resolve());
+  const cloud = workspaces.find((w) => w.id === space);
+  const readOnly = cloud?.role === "viewer";
 
-  useEffect(() => {
+  const loadLocal = useCallback(() => {
     try {
-      setWs(W.loadWorkspace(localStorage.getItem(W.WORKSPACE_KEY), localStorage.getItem(W.LEGACY_KEY)));
+      return W.loadWorkspace(localStorage.getItem(W.WORKSPACE_KEY), localStorage.getItem(W.LEGACY_KEY));
     } catch {
-      // Blocked storage: keep the seed.
+      return W.DEFAULT_WORKSPACE; // Blocked storage: keep the seed.
     }
-    setLoaded(true);
   }, []);
 
   // Save shortly after changes stop, so typing does not write on every key.
-  const [saveState, setSaveState] = useState<SaveState>("saved");
-  const pending = useRef<W.Workspace | null>(null);
+  const pending = useRef<{ space: string; ws: W.Workspace } | null>(null);
   const flush = useCallback(() => {
     const next = pending.current;
     if (!next) return;
     pending.current = null;
-    try {
-      localStorage.setItem(W.WORKSPACE_KEY, JSON.stringify(next));
-      setSaveState("saved");
-    } catch {
-      // Storage full or blocked: changes last for this visit only, and the page says so.
-      setSaveState("error");
+    if (next.space === LOCAL_SPACE) {
+      try {
+        localStorage.setItem(W.WORKSPACE_KEY, JSON.stringify(next.ws));
+        setSaveState("saved");
+      } catch {
+        // Storage full or blocked: changes last for this visit only, and the page says so.
+        setSaveState("error");
+        setSaveError("this browser's storage is full or blocked");
+      }
+      return;
     }
+    // Shared workspace: one sync at a time, in order.
+    syncing.current = syncing.current.then(async () => {
+      const { syncProjects, cloudErrorText } = await loadCloud();
+      const r = await syncProjects(next.space, next.ws.projects, synced.current);
+      if (r.ok) {
+        setSaveState((s) => (s === "saving" ? "saved" : s));
+        setSaveError("");
+      } else if (r.kind === "conflict") {
+        setSaveState("conflict");
+        setSaveError(`someone else changed ${r.projectName}. Reload to see their changes; your latest edit to it is not saved.`);
+      } else {
+        setSaveState("error");
+        setSaveError(cloudErrorText(r.message));
+      }
+    });
   }, []);
 
   useEffect(() => {
     if (!loaded) return;
-    pending.current = ws;
-    setSaveState((s) => (s === "error" ? s : "saving"));
+    if (space !== LOCAL_SPACE && readOnly) {
+      setSaveState("readonly");
+      return;
+    }
+    pending.current = { space, ws };
+    setSaveState((s) => (s === "error" || s === "conflict" ? s : "saving"));
     const t = window.setTimeout(flush, SAVE_DELAY_MS);
     return () => window.clearTimeout(t);
-  }, [ws, loaded, flush]);
+  }, [ws, space, loaded, readOnly, flush]);
 
   // Write anything still waiting when the tab is hidden or closed.
   useEffect(() => {
@@ -103,6 +166,76 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       document.removeEventListener("visibilitychange", onHide);
     };
   }, [flush]);
+
+  /** Open a space: this browser's projects, or a shared workspace's. */
+  const switchSpace = useCallback(
+    async (target: string) => {
+      flush();
+      await syncing.current;
+      if (target === LOCAL_SPACE) {
+        setWs(loadLocal());
+        setSpace(LOCAL_SPACE);
+        setSaveState("saved");
+        setSaveError("");
+        try {
+          localStorage.setItem(SPACE_KEY, LOCAL_SPACE);
+        } catch {}
+        return;
+      }
+      setLoaded(false);
+      const { loadProjects, cloudErrorText } = await loadCloud();
+      try {
+        const { projects, synced: fresh } = await loadProjects(target);
+        synced.current = fresh;
+        // Shared workspaces hold real work only: no seeded demos.
+        setWs({ version: 2, projects, seeded: [CASE_STUDY_ID] });
+        setSpace(target);
+        setSaveState("saved");
+        setSaveError("");
+        try {
+          localStorage.setItem(SPACE_KEY, target);
+        } catch {}
+      } catch (e) {
+        setWs(loadLocal());
+        setSpace(LOCAL_SPACE);
+        setSaveState("error");
+        setSaveError(cloudErrorText(e instanceof Error ? e.message : String(e)));
+      }
+      setLoaded(true);
+    },
+    [flush, loadLocal],
+  );
+
+  const refreshSession = useCallback(async () => {
+    const { supabase } = await import("@/lib/supabase");
+    const { data } = await supabase().auth.getSession();
+    const user = data.session?.user;
+    if (!user) {
+      setSession(null);
+      setWorkspaces([]);
+      return null;
+    }
+    setSession({ id: user.id, email: user.email ?? "" });
+    const { listWorkspaces } = await loadCloud();
+    const list = await listWorkspaces().catch(() => [] as C.CloudWorkspace[]);
+    setWorkspaces(list);
+    return list;
+  }, []);
+
+  useEffect(() => {
+    setWs(loadLocal());
+    setLoaded(true);
+    if (!hasSavedSession()) return;
+    // Someone has signed in on this browser before: reopen the workspace they last used.
+    void (async () => {
+      const list = await refreshSession();
+      let last = LOCAL_SPACE;
+      try {
+        last = localStorage.getItem(SPACE_KEY) ?? LOCAL_SPACE;
+      } catch {}
+      if (list && list.some((w) => w.id === last)) await switchSpace(last);
+    })();
+  }, [loadLocal, refreshSession, switchSpace]);
 
   const setProjects = useCallback((fn: (list: Project[]) => Project[]) => {
     setWs((w) => ({ ...w, projects: fn(w.projects) }));
@@ -124,6 +257,26 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     () => ({
       loaded,
       saveState,
+      saveError,
+      session,
+      workspaces,
+      space,
+      cloud,
+      switchSpace,
+      reloadSpace: () => switchSpace(space),
+      createWorkspace: async (name) => {
+        const { createWorkspace } = await loadCloud();
+        const id = await createWorkspace(name);
+        await refreshSession();
+        await switchSpace(id);
+      },
+      signOut: async () => {
+        await switchSpace(LOCAL_SPACE);
+        const { supabase } = await import("@/lib/supabase");
+        await supabase().auth.signOut();
+        setSession(null);
+        setWorkspaces([]);
+      },
       projects: ws.projects,
       workspace: ws,
       getProject: (id) => ws.projects.find((p) => p.id === id),
@@ -152,7 +305,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         updateProject(id, (p) =>
           addLog({ ...p, fitCheck: result }, `Fit Check saved: ${result.score} out of 100 (${FIT_BANDS[result.band].title})`),
         ),
-      replaceWorkspace: (next) => setWs(next),
+      replaceWorkspace: (next) => {
+        if (space === LOCAL_SPACE) setWs(next);
+      },
       resetDemo: (id = DEMO_ID) => {
         const seed = id === CASE_STUDY_ID ? CASE_STUDY_PROJECT : DEMO_PROJECT;
         setProjects((list) =>
@@ -160,7 +315,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         );
       },
     }),
-    [loaded, saveState, ws, updateProject, setProjects],
+    [loaded, saveState, saveError, ws, updateProject, setProjects, session, workspaces, space, cloud, switchSpace, refreshSession],
   );
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

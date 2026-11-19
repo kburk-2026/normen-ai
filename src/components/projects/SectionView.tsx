@@ -105,13 +105,19 @@ function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
   );
 }
 
-/** Whether the latest change is stored in this browser. */
+/** Whether the latest change is stored, in this browser or the shared workspace. */
 function SaveStatus() {
-  const { saveState } = useWorkspace();
-  if (saveState === "error")
+  const { saveState, saveError, reloadSpace } = useWorkspace();
+  if (saveState === "readonly") return <span className="font-mono text-xs text-faint">View only: changes are not saved</span>;
+  if (saveState === "error" || saveState === "conflict")
     return (
       <span role="alert" className="text-xs text-tan-soft">
-        Not saved: this browser&apos;s storage is full or blocked
+        Not saved: {saveError}
+        {saveState === "conflict" && (
+          <button type="button" onClick={() => void reloadSpace()} className="ml-2 text-orange underline underline-offset-2 hover:text-orange-soft">
+            Reload
+          </button>
+        )}
       </span>
     );
   return <span className="font-mono text-xs text-faint">{saveState === "saving" ? "Saving…" : "Saved"}</span>;
