@@ -110,3 +110,52 @@ export function cloudErrorText(message: string): string {
     return "Can't reach the shared workspace. Check your connection. If it has gone a week without use, Supabase may have paused it; the workspace owner can restore it.";
   return message;
 }
+
+// ---------- Members ----------
+
+export type Member = { userId: string; email: string; role: Role };
+
+export async function listMembers(workspaceId: string): Promise<Member[]> {
+  const { data, error } = await supabase()
+    .from("memberships")
+    .select("user_id, email, role")
+    .eq("workspace_id", workspaceId)
+    .order("email");
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((r) => ({ userId: r.user_id as string, email: (r.email as string) ?? "", role: r.role as Role }));
+}
+
+/** Owners only (row-level security). A workspace always keeps one owner. */
+export async function setMemberRole(workspaceId: string, userId: string, role: Role): Promise<void> {
+  const { data, error } = await supabase()
+    .from("memberships")
+    .update({ role })
+    .eq("workspace_id", workspaceId)
+    .eq("user_id", userId)
+    .select("user_id");
+  if (error) throw new Error(friendly(error.message));
+  if (!data?.length) throw new Error("Only owners can change roles.");
+}
+
+export async function removeMember(workspaceId: string, userId: string): Promise<void> {
+  const { data, error } = await supabase().from("memberships").delete().eq("workspace_id", workspaceId).eq("user_id", userId).select("user_id");
+  if (error) throw new Error(friendly(error.message));
+  if (!data?.length) throw new Error("Only owners can remove people.");
+}
+
+/** Add someone by email, through the server route that holds the secret key. */
+export async function inviteMember(workspaceId: string, email: string, role: Role): Promise<{ existed: boolean }> {
+  const { data } = await supabase().auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Your sign-in has expired. Sign in again.");
+  const res = await fetch("/api/invite", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ workspaceId, email, role }),
+  });
+  const body = (await res.json().catch(() => ({}))) as { error?: string; existed?: boolean };
+  if (!res.ok) throw new Error(body.error ?? `Inviting failed (HTTP ${res.status}).`);
+  return { existed: !!body.existed };
+}
+
+const friendly = (m: string) => (/at least one owner/i.test(m) ? "A workspace needs at least one owner. Make someone else an owner first." : m);

@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { IconPlus } from "@tabler/icons-react";
 import Dialog, { inputClass, primaryButton, quietButton } from "@/components/ui/Dialog";
 import { LOCAL_SPACE, useWorkspace } from "@/state/ProjectProvider";
+import MembersDialog from "./MembersDialog";
 
 const ROLE: Record<string, string> = { owner: "Owner", editor: "Editor", viewer: "Viewer" };
 
@@ -58,6 +59,7 @@ export default function WorkspaceSwitcher() {
       >
         <IconPlus size={16} aria-hidden /> New workspace
       </button>
+      <MembersDialog />
 
       <Dialog open={creating} onClose={() => setCreating(false)} title="New shared workspace">
         <form onSubmit={submit} className="mt-3">

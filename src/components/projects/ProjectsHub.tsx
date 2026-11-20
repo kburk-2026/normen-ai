@@ -91,13 +91,15 @@ export default function ProjectsHub() {
               e.target.value = "";
             }}
           />
-          <button
-            type="button"
-            onClick={() => setCreating(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-orange px-4 py-1.5 font-medium text-orange-ink transition-colors hover:bg-orange-soft"
-          >
-            <IconPlus size={16} aria-hidden /> New project
-          </button>
+          {ws.cloud?.role !== "viewer" && (
+            <button
+              type="button"
+              onClick={() => setCreating(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-orange px-4 py-1.5 font-medium text-orange-ink transition-colors hover:bg-orange-soft"
+            >
+              <IconPlus size={16} aria-hidden /> New project
+            </button>
+          )}
         </div>
       </div>
 
@@ -149,9 +151,11 @@ export default function ProjectsHub() {
           <div className="text-sm">
             <p>{ws.cloud ? "No projects in this workspace yet." : "No projects yet. Start one, or bring back the demo to see how it works."}</p>
             <div className="mt-3 flex flex-wrap gap-3">
-              <button type="button" onClick={() => setCreating(true)} className="text-orange hover:text-orange-soft">
-                New project
-              </button>
+              {ws.cloud?.role !== "viewer" && (
+                <button type="button" onClick={() => setCreating(true)} className="text-orange hover:text-orange-soft">
+                  New project
+                </button>
+              )}
               {!ws.cloud && (
                 <button type="button" onClick={() => ws.resetDemo()} className="text-orange hover:text-orange-soft">
                   Restore the demo

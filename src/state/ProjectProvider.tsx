@@ -65,6 +65,8 @@ type WorkspaceValue = {
   /** Re-read the open shared workspace, dropping changes that could not be saved. */
   reloadSpace: () => Promise<void>;
   createWorkspace: (name: string) => Promise<void>;
+  /** Re-read which workspaces the signed-in person belongs to, and their roles. */
+  refreshWorkspaces: () => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -237,7 +239,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     })();
   }, [loadLocal, refreshSession, switchSpace]);
 
+  // Viewers of a shared workspace can look but not change anything, so nothing on screen changes either.
+  const readOnlyRef = useRef(false);
+  readOnlyRef.current = space !== LOCAL_SPACE && readOnly;
   const setProjects = useCallback((fn: (list: Project[]) => Project[]) => {
+    if (readOnlyRef.current) return;
     setWs((w) => ({ ...w, projects: fn(w.projects) }));
   }, []);
 
@@ -264,6 +270,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       cloud,
       switchSpace,
       reloadSpace: () => switchSpace(space),
+      refreshWorkspaces: async () => {
+        await refreshSession();
+      },
       createWorkspace: async (name) => {
         const { createWorkspace } = await loadCloud();
         const id = await createWorkspace(name);

@@ -60,10 +60,10 @@ async function makeUser(label) {
   if (u.status >= 300) throw new Error(`creating test user ${label} failed: HTTP ${u.status}`);
   const t = await anon("/auth/v1/token?grant_type=password", { method: "POST", body: { email, password } });
   if (t.status !== 200) throw new Error(`signing in test user ${label} failed: HTTP ${t.status}`);
-  return { id: u.data.id, req: as(t.data.access_token) };
+  return { id: u.data.id, email, token: t.data.access_token, req: as(t.data.access_token) };
 }
 
-const created = { users: [], workspaces: [] };
+const created = { users: [], workspaces: [], emails: [] };
 
 async function main() {
   // Public sign-up must be off: people only get in through an owner's invite.
@@ -154,6 +154,38 @@ async function main() {
   const eAdd = await B.req("/rest/v1/memberships", { method: "POST", body: { workspace_id: WA, user_id: A.id, role: "viewer" } });
   check("editor cannot manage members", eAdd.status >= 400, `HTTP ${eAdd.status}`);
 
+  // Member emails come from the account, never from what a client sends.
+  await A.req(`/rest/v1/memberships?workspace_id=eq.${WA}&user_id=eq.${B.id}`, { method: "PATCH", body: { email: "someone-else@example.com" } });
+  const em = await A.req(`/rest/v1/memberships?workspace_id=eq.${WA}&user_id=eq.${B.id}&select=email`);
+  check("a member's email cannot be set by hand", em.data?.[0]?.email === B.email);
+
+  // The invite route, when a local server is running (APP_URL, e.g. http://localhost:3100).
+  if (env.APP_URL || process.env.APP_URL) {
+    const app = (env.APP_URL || process.env.APP_URL).replace(/\/+$/, "");
+    const invite = (token, body) =>
+      fetch(`${app}/api/invite`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify(body),
+      }).then(async (r) => ({ status: r.status, data: await r.json().catch(() => null) }));
+    const newEmail = `rls-invitee-${randomBytes(4).toString("hex")}@example.com`;
+    created.emails.push(newEmail);
+    const r0 = await invite(null, { workspaceId: WA, email: newEmail, role: "viewer" });
+    check("invite: signed-out caller is refused", r0.status === 401, `HTTP ${r0.status}`);
+    const r1 = await invite(B.token, { workspaceId: WA, email: newEmail, role: "viewer" });
+    check("invite: an editor is refused", r1.status === 403, `HTTP ${r1.status}`);
+    const r2 = await invite(B.token, { workspaceId: WB, email: newEmail, role: "owner" });
+    check("invite: B, an owner of its own workspace, adds someone there", r2.status === 200, `HTTP ${r2.status}`);
+    const r3 = await invite(A.token, { workspaceId: WA, email: newEmail, role: "viewer" });
+    check("invite: an owner adds a new email", r3.status === 200 && r3.data?.existed === true, `HTTP ${r3.status}`);
+    const inA = await A.req(`/rest/v1/memberships?workspace_id=eq.${WA}&email=eq.${newEmail}&select=role`);
+    check("invite: the new person is a viewer of A's workspace", inA.data?.[0]?.role === "viewer");
+    const r4 = await invite(A.token, { workspaceId: WA, email: "not an email", role: "viewer" });
+    check("invite: a bad email is refused", r4.status === 400, `HTTP ${r4.status}`);
+  } else {
+    console.log("info  invite route not checked (set APP_URL to a running server)");
+  }
+
   // The last owner cannot leave or step down.
   const leave = await A.req(`/rest/v1/memberships?workspace_id=eq.${WA}&user_id=eq.${A.id}`, { method: "DELETE" });
   check("the last owner cannot leave", leave.status >= 400, `HTTP ${leave.status}`);
@@ -172,6 +204,11 @@ async function main() {
 async function cleanup() {
   for (const id of created.workspaces) await svc(`/rest/v1/workspaces?id=eq.${id}`, { method: "DELETE" });
   for (const id of created.users) await svc(`/auth/v1/admin/users/${id}`, { method: "DELETE" });
+  // Accounts the invite route made for test emails.
+  if (created.emails.length) {
+    const list = await svc("/auth/v1/admin/users?page=1&per_page=200");
+    for (const u of list.data?.users ?? []) if (created.emails.includes(u.email)) await svc(`/auth/v1/admin/users/${u.id}`, { method: "DELETE" });
+  }
 }
 
 try {

@@ -8,7 +8,7 @@ export default function SaveProblem({ className = "" }: { className?: string }) 
   if (saveState === "readonly")
     return (
       <p className={`max-w-2xl rounded-xl bg-surface px-3 py-2 text-sm text-muted ${className}`}>
-        View only: you are a viewer in {cloud?.name ?? "this workspace"}, so changes you make here are not saved.
+        View only: you are a viewer in {cloud?.name ?? "this workspace"}, so you can read projects but not change them.
       </p>
     );
   if (!saveError || (saveState !== "error" && saveState !== "conflict")) return null;
