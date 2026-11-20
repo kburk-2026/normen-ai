@@ -65,6 +65,8 @@ type WorkspaceValue = {
   /** Re-read the open shared workspace, dropping changes that could not be saved. */
   reloadSpace: () => Promise<void>;
   createWorkspace: (name: string) => Promise<void>;
+  /** Copy projects (from this browser) into the open shared workspace. The originals are not touched. */
+  copyIntoSpace: (projects: Project[]) => void;
   /** Re-read which workspaces the signed-in person belongs to, and their roles. */
   refreshWorkspaces: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -270,6 +272,17 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       cloud,
       switchSpace,
       reloadSpace: () => switchSpace(space),
+      copyIntoSpace: (incoming) =>
+        setProjects((list) => {
+          const taken = new Set(list.map((p) => p.id));
+          const copies = incoming.map((p) => {
+            const id = taken.has(p.id) ? W.newId("p") : p.id;
+            taken.add(id);
+            const copy: Project = { ...structuredClone(p), id, isDemo: false, caseStudy: undefined, demoVersion: undefined };
+            return addLog(copy, `Copied from this browser into ${cloud?.name ?? "this workspace"}`);
+          });
+          return [...list, ...copies];
+        }),
       refreshWorkspaces: async () => {
         await refreshSession();
       },

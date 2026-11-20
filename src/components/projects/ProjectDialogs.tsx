@@ -15,13 +15,15 @@ export const STATUS_STYLE: Record<ProjectStatus, string> = {
 };
 
 /** Download every project as one JSON file. */
-export function downloadBackup(ws: Workspace) {
+/** Download every project in a space as JSON. `label` names a shared workspace in the file name. */
+export function downloadBackup(ws: Workspace, label?: string) {
   const stamp = today();
+  const slug = label ? `${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-` : "";
   const blob = new Blob([JSON.stringify(ws, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `normen-backup-${stamp}.json`;
+  a.download = `normen-backup-${slug}${stamp}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -32,16 +34,19 @@ export function ProjectFormDialog({
   onClose,
   editing,
   onSubmit,
+  notice,
 }: {
   open: boolean;
   onClose: () => void;
   /** When set, the dialog edits this project instead of creating one. */
   editing?: Project;
   onSubmit: (name: string, blurb: string, fromDemo: boolean) => void;
+  /** A line shown when creating, e.g. the shared-workspace data notice. */
+  notice?: string;
 }) {
   return (
     <Dialog open={open} onClose={onClose} title={editing ? "Rename and describe" : "New project"}>
-      {open && <ProjectForm key={editing?.id ?? "new"} editing={editing} onClose={onClose} onSubmit={onSubmit} />}
+      {open && <ProjectForm key={editing?.id ?? "new"} editing={editing} onClose={onClose} onSubmit={onSubmit} notice={notice} />}
     </Dialog>
   );
 }
@@ -50,10 +55,12 @@ function ProjectForm({
   editing,
   onClose,
   onSubmit,
+  notice,
 }: {
   editing?: Project;
   onClose: () => void;
   onSubmit: (name: string, blurb: string, fromDemo: boolean) => void;
+  notice?: string;
 }) {
   const [name, setName] = useState(editing?.name ?? "");
   const [blurb, setBlurb] = useState(editing?.blurb ?? "");
@@ -121,6 +128,7 @@ function ProjectForm({
           </div>
         </fieldset>
       )}
+      {!editing && notice && <p className="mt-4 rounded-xl bg-canvas px-3 py-2 text-xs text-muted">{notice}</p>}
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" onClick={onClose} className={quietButton}>
           Cancel
@@ -139,16 +147,19 @@ export function DeleteProjectDialog({
   onClose,
   onDelete,
   onBackup,
+  where = "from this browser",
 }: {
   project?: Project;
   onClose: () => void;
   onDelete: () => void;
   onBackup: () => void;
+  /** Where it is removed from, e.g. "from South College, for everyone in it". */
+  where?: string;
 }) {
   return (
     <Dialog open={!!project} onClose={onClose} title={project ? `Delete ${project.name}?` : ""}>
       {project && (
-        <DeleteForm key={project.id} project={project} onClose={onClose} onDelete={onDelete} onBackup={onBackup} />
+        <DeleteForm key={project.id} project={project} onClose={onClose} onDelete={onDelete} onBackup={onBackup} where={where} />
       )}
     </Dialog>
   );
@@ -159,11 +170,13 @@ function DeleteForm({
   onClose,
   onDelete,
   onBackup,
+  where,
 }: {
   project: Project;
   onClose: () => void;
   onDelete: () => void;
   onBackup: () => void;
+  where: string;
 }) {
   const [typed, setTyped] = useState("");
   const ok = typed.trim() === project.name.trim();
@@ -177,7 +190,7 @@ function DeleteForm({
       }}
     >
       <p className="mt-2 text-sm text-muted">
-        This removes the project and everything written in it from this browser. It cannot be undone.
+        This removes the project and everything written in it {where}. It cannot be undone.
       </p>
       <button
         type="button"

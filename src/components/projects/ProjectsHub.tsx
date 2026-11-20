@@ -64,7 +64,7 @@ export default function ProjectsHub() {
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <button
             type="button"
-            onClick={() => downloadBackup(ws.workspace)}
+            onClick={() => downloadBackup(ws.workspace, ws.cloud?.name)}
             className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 transition-colors hover:bg-surface"
           >
             <IconDownload size={16} aria-hidden /> Back up
@@ -178,6 +178,8 @@ export default function ProjectsHub() {
                 if (copy) router.push(`/workbench/${copy.id}`);
               }}
               onDelete={() => setDeleting(p)}
+              canEdit={ws.cloud?.role !== "viewer"}
+              canDelete={!ws.cloud || ws.cloud.role === "owner"}
             />
           ))}
         </ul>
@@ -185,6 +187,11 @@ export default function ProjectsHub() {
 
       <ProjectFormDialog
         open={creating}
+        notice={
+          ws.cloud
+            ? `This project is saved online and shared with everyone in ${ws.cloud.name}. Normen holds governance work only: don't enter student records or other personal data.`
+            : undefined
+        }
         onClose={() => setCreating(false)}
         onSubmit={(name, blurb, fromDemo) => {
           const p = ws.createProject(name, blurb, fromDemo);
@@ -201,7 +208,8 @@ export default function ProjectsHub() {
         project={deleting}
         onClose={() => setDeleting(undefined)}
         onDelete={() => deleting && ws.deleteProject(deleting.id)}
-        onBackup={() => downloadBackup(ws.workspace)}
+        onBackup={() => downloadBackup(ws.workspace, ws.cloud?.name)}
+        where={ws.cloud ? `from ${ws.cloud.name}, for everyone in it` : undefined}
       />
       <RestoreDialog
         incoming={incoming}
@@ -219,11 +227,15 @@ function ProjectCard({
   onEdit,
   onDuplicate,
   onDelete,
+  canEdit = true,
+  canDelete = true,
 }: {
   project: Project;
   onEdit: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
+  canEdit?: boolean;
+  canDelete?: boolean;
 }) {
   const router = useRouter();
   const phase =
@@ -244,9 +256,13 @@ function ProjectCard({
           trigger={<IconDotsVertical size={18} aria-hidden />}
           items={[
             { label: "Open", icon: IconFolderOpen, onSelect: () => router.push(`/workbench/${p.id}`) },
-            { label: "Rename and describe", icon: IconPencil, onSelect: onEdit },
-            { label: "Duplicate", icon: IconCopy, onSelect: onDuplicate },
-            { label: "Delete", icon: IconTrash, onSelect: onDelete, danger: true },
+            ...(canEdit
+              ? [
+                  { label: "Rename and describe", icon: IconPencil, onSelect: onEdit },
+                  { label: "Duplicate", icon: IconCopy, onSelect: onDuplicate },
+                ]
+              : []),
+            ...(canDelete ? [{ label: "Delete", icon: IconTrash, onSelect: onDelete, danger: true }] : []),
           ]}
         />
       </div>

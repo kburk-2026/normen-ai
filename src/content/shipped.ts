@@ -13,6 +13,20 @@ export type ShippedEntry = {
 
 export const SHIPPED: ShippedEntry[] = [
   {
+    date: "2026-11-20",
+    kind: "Milestone",
+    label: "P0-1",
+    title: "Shared workspaces",
+    body: "Invited people can sign in with an emailed link and keep a team's projects in a shared workspace, as owners, editors or viewers. If two people save the same project, the second save is refused instead of overwriting the first. Without signing in, nothing changes: projects stay in your browser.",
+  },
+  {
+    date: "2026-11-20",
+    kind: "Fix",
+    label: "P0-5",
+    title: "Fit Check saves only where you choose",
+    body: "Opened from the top menu, the Fit Check no longer picks a project to save to. You choose one, so a result can't land on the demo by accident.",
+  },
+  {
     date: "2026-11-16",
     kind: "Milestone",
     label: "Milestone 18",

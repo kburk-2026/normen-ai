@@ -3,7 +3,7 @@
 Karen's portfolio project: an AI-in-the-workplace version of her Product Development
 Space playbook (separate project, separate repos; never touch Product Development
 Space from here). Repo: `kburk-2026/normen-ai` (public). Hosting: Vercel Hobby.
-Supabase only in phase 3. Everything must stay on free tiers: no paid AI APIs.
+Supabase for shared workspaces (free plan). Everything must stay on free tiers: no paid AI APIs.
 
 "Normen" is German for "standards." Tagline: "Good AI has norms."
 
@@ -282,6 +282,49 @@ Milestones (a mockup before each, Karen approves before any push):
     stays deleted. Reset case study restores it. Do not add facts that are
     not in those sources.
 
+## Evaluation fixes and shared workspaces (from 2026-11-18)
+
+Work list: Karen's doc "Normen AI: Product Evaluation and Fix Spec" (Claude
+Docs). One item per commit, named by its ID (P0-1, P1-4...). P0 items need
+Karen's approval of a one-line plan before coding.
+
+- **P0-5 done:** the Fit Check never saves to a project by default. From the
+  top nav, "Save to" starts on "Choose a project".
+- **P0-1 done (shared workspaces).** Plan: `plan/p0-1-shared-storage.md`.
+  - Supabase project `normen-ai` (KBurkhart org, us-east-1, Free plan; the
+    org's second free slot after career-studio). Migrations in
+    `supabase/migrations/`; keep them in step with what is applied.
+  - Tables: `workspaces`, `memberships` (owner, editor, viewer; `email`
+    copied from the account by trigger), `projects` (one row per project:
+    the whole Project as `data` jsonb, plus `rev`). Row-level security on
+    all three; signed-out visitors get nothing; no TRUNCATE for API roles.
+    A workspace keeps at least one owner. New Supabase projects grant
+    nothing to API roles by default, so every new table needs grants.
+  - Saves: `src/state/cloud.ts`. Each save names the `rev` it started from;
+    if someone saved first, nothing is written and the page says "Not
+    saved: someone else changed ..." with Reload.
+  - Two modes. Signed out: unchanged, local storage, demos, and visitors
+    never download the sign-in code (dynamic import). Signed in: the
+    Console's Workspace menu switches between "This browser" and shared
+    workspaces. Shared workspaces hold no demos.
+  - Sign-in: `/sign-in`, emailed link (PKCE), `shouldCreateUser: false`.
+    Public sign-up is off in the dashboard. Supabase's built-in email only
+    reaches members of the Supabase org; anyone else needs a custom SMTP
+    sender (still to choose).
+  - Invites: owners use Members in the Console. `/api/invite` checks the
+    caller owns the workspace, then creates the account without email
+    and adds the membership, using `SUPABASE_SERVICE_ROLE_KEY` (server
+    only: `.env.local` locally, Vercel environment settings in
+    production).
+  - Viewers' screens are read-only (`setProjects` ignores changes).
+  - "Copy from this browser" copies chosen local projects into a
+    workspace after downloading a backup; the originals stay.
+  - Live security check: `APP_URL=http://localhost:3100 node
+    scripts/rls_check.mjs` (42 checks, makes and removes throwaway
+    accounts). Run it after any database change.
+  - Do not invite South College staff until Karen has checked the
+    consulting agreement on where project work may be stored.
+
 ## Adding a demo page
 
 When the demo gains a seeded custom section, bump `DEMO_VERSION` in
@@ -306,4 +349,5 @@ the link with a real folder, run:
   automatically.
 - Commit as `343284727+kburk-2026@users.noreply.github.com` (set in this repo's
   git config); GitHub rejects pushes that expose the private email.
-- Phase 1 is complete. Phase 2 (milestones 7 to 18) is complete. Next: Phase 3.
+- Phase 1 is complete. Phase 2 (milestones 7 to 18) is complete. Now working
+  through the evaluation fixes (see that section); P0-5 and P0-1 are done.
