@@ -17,7 +17,8 @@ type Role = (typeof ROLES)[number];
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
 export async function POST(req: Request) {
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Trimmed, so a stray space or line break pasted into the setting does not break it.
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!secret) return fail(503, "Inviting is not set up on this server yet.");
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return fail(401, "Sign in to invite people.");
