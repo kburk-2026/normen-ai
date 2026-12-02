@@ -7,7 +7,7 @@ import BlockEditor from "@/components/blocks/BlockEditor";
 import { ToolsMenu } from "./ProjectTools";
 import PhaseChecklist from "@/components/workbench/PhaseChecklist";
 import { PHASES, type PhaseId } from "@/content/phases";
-import { ACTIVITIES } from "@/content/lifecycle";
+import { lifecycleFor } from "@/content/lifecycle";
 import type { Section } from "@/content/demo";
 import { formatDate, localDay } from "@/lib/format";
 import { useProject, useWorkspace } from "@/state/ProjectProvider";
@@ -17,6 +17,7 @@ import { phaseState } from "@/state/project";
 /** One section page inside a phase: Overview, Checklist, or one of the user's own. */
 export default function SectionView({ phase: phaseId, section }: { phase: PhaseId; section: Section }) {
   const { project, statusOf } = useProject();
+  const { activities: ACTIVITIES } = lifecycleFor(project.track);
   const [justPassed, setJustPassed] = useState<PhaseId | null>(null);
   const phase = PHASES.find((p) => p.id === phaseId)!;
   const acts = ACTIVITIES.filter((a) => a.phase === phaseId);

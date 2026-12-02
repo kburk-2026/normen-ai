@@ -13,6 +13,13 @@ export type ShippedEntry = {
 
 export const SHIPPED: ShippedEntry[] = [
   {
+    date: "2026-12-02",
+    kind: "Milestone",
+    label: "P0-2",
+    title: "Build or Adopt",
+    body: "Most teams license a vendor's AI tool instead of training a model. New projects now say which they are. Adopt projects get vendor-shaped activities (shortlist vendors, run a sandbox trial, configure the tool), checkpoints and Scorecard measures, Fit Check questions that never ask for labeled training data, and a Vendor block for the evidence a team collects: data agreement, accessibility report, security report, retention terms and training opt-out.",
+  },
+  {
     date: "2026-11-20",
     kind: "Milestone",
     label: "P0-1",

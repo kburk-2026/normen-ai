@@ -26,6 +26,7 @@ const NAME: Record<Block["type"], string> = {
   video: "Video",
   links: "Files and links",
   roi: "ROI calculator",
+  vendor: "Vendor",
 };
 const UNDO_MS = 8000;
 

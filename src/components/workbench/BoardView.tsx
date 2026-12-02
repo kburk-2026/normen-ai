@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { IconLock } from "@tabler/icons-react";
 import { PHASES, STAGES, type PhaseId } from "@/content/phases";
-import { ACTIVITIES } from "@/content/lifecycle";
+import { lifecycleFor } from "@/content/lifecycle";
 import type { ActivityStatus } from "@/content/demo";
 import { useProject } from "@/state/ProjectProvider";
 import { phaseState } from "@/state/project";
@@ -15,6 +15,7 @@ const COLUMNS: ActivityStatus[] = ["todo", "doing", "done"];
 /** Same data as the list: columns are status, chips pick the phase. */
 export default function BoardView() {
   const { project, statusOf } = useProject();
+  const { activities: ACTIVITIES } = lifecycleFor(project.track);
   const current = PHASES.find((p) => phaseState(project, p.id) === "current");
   const [filter, setFilter] = useState<Filter>(current?.id ?? "open");
 

@@ -13,7 +13,7 @@ import {
 } from "@tabler/icons-react";
 import Mascot from "@/components/Mascot";
 import { FIT_BANDS } from "@/content/fitCheck";
-import { ACTIVITIES, CHECKPOINTS } from "@/content/lifecycle";
+import { lifecycleFor } from "@/content/lifecycle";
 import { PHASES, type PhaseId } from "@/content/phases";
 import { useProject } from "@/state/ProjectProvider";
 import { formatDate } from "@/lib/format";
@@ -29,6 +29,7 @@ export default function CheckpointPanel({
   onPassed: (phase: PhaseId) => void;
 }) {
   const { project, toggleCheck, pass, passWithOverride } = useProject();
+  const { activities: ACTIVITIES, checkpoints: CHECKPOINTS } = lifecycleFor(project.track);
   const dialog = useRef<HTMLDialogElement>(null);
   const reasonBox = useRef<HTMLTextAreaElement>(null);
   const [reason, setReason] = useState("");

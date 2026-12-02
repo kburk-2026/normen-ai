@@ -13,7 +13,7 @@ import {
   IconRestore,
   IconTag,
   IconTool,
-} from "@tabler/icons-react";
+ IconArrowsExchange } from "@tabler/icons-react";
 import Dialog, { quietButton } from "@/components/ui/Dialog";
 import ProjectPrint from "@/components/workbench/ProjectPrint";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/content/demo";
@@ -23,10 +23,12 @@ import { formatDate, today } from "@/lib/format";
 import { keysPref, modePref } from "@/state/editMode";
 import { logByDay } from "@/state/log";
 import { useProject, useWorkspace } from "@/state/ProjectProvider";
+import { TRACK_LABEL } from "@/content/lifecycle";
+import TrackChoice from "./TrackChoice";
 import { parseWorkspace, type Workspace } from "@/state/workspace";
 import { RestoreDialog, STATUS_STYLE, downloadBackup } from "./ProjectDialogs";
 
-type Panel = "status" | "changelog" | "shortcuts";
+type Panel = "status" | "type" | "changelog" | "shortcuts";
 
 type Tools = {
   downloadMarkdown: () => void;
@@ -190,6 +192,7 @@ export function ProjectToolsProvider({
       </Dialog>
 
       <StatusDialog open={panel === "status"} onClose={() => setPanel(null)} />
+      <TypeDialog open={panel === "type"} onClose={() => setPanel(null)} />
       <ChangelogDialog open={panel === "changelog"} onClose={() => setPanel(null)} />
       <ShortcutsDialog open={panel === "shortcuts"} onClose={() => setPanel(null)} />
     </ToolsContext.Provider>
@@ -215,6 +218,7 @@ export function ToolsMenu() {
       name: "This project",
       items: [
         { label: "Project status", hint: project.status, icon: IconTag, run: () => tools.open("status") },
+        { label: "Project type", hint: TRACK_LABEL[project.track ?? "build"], icon: IconArrowsExchange, run: () => tools.open("type") },
         { label: "Changelog", hint: "What changed, and when", icon: IconHistory, run: () => tools.open("changelog") },
         {
           label: "Run the Fit Check",
@@ -343,6 +347,24 @@ function StatusDialog({ open, onClose }: { open: boolean; onClose: () => void })
           </label>
         ))}
       </fieldset>
+      <div className="mt-5 flex justify-end">
+        <button type="button" onClick={onClose} className={quietButton}>
+          Done
+        </button>
+      </div>
+    </Dialog>
+  );
+}
+
+function TypeDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { project } = useProject();
+  const { setProjectTrack } = useWorkspace();
+  return (
+    <Dialog open={open} onClose={onClose} title="Project type">
+      <TrackChoice value={project.track ?? "build"} onChange={(t) => setProjectTrack(project.id, t)} name="project-track" />
+      <p className="mt-3 text-xs text-faint">
+        Switching changes the wording of some activities, checkpoint criteria and Scorecard measures. Ticks, readings and notes are kept.
+      </p>
       <div className="mt-5 flex justify-end">
         <button type="button" onClick={onClose} className={quietButton}>
           Done

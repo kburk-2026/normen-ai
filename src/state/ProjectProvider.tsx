@@ -9,6 +9,7 @@ import type { RoiModel } from "@/content/roi";
 import { CASE_STUDY_ID, CASE_STUDY_PROJECT } from "@/content/caseStudy";
 import { DEMO_ID, DEMO_PROJECT, type ActivityStatus, type FitResult, type Project, type ProjectStatus, type Section } from "@/content/demo";
 import { FIT_BANDS } from "@/content/fitCheck";
+import { TRACK_LABEL, type Track } from "@/content/lifecycle";
 import type { PhaseId } from "@/content/phases";
 import { today } from "@/lib/format";
 import * as P from "./project";
@@ -41,7 +42,9 @@ type WorkspaceValue = {
   projects: Project[];
   getProject: (id: string) => Project | undefined;
   updateProject: (id: string, fn: (p: Project) => Project) => void;
-  createProject: (name: string, blurb: string, fromDemo: boolean) => Project;
+  createProject: (name: string, blurb: string, fromDemo: boolean, track?: Track) => Project;
+  /** Build or Adopt. The wording of activities, checkpoints and measures follows it; progress is kept. */
+  setProjectTrack: (id: string, track: Track) => void;
   duplicateProject: (id: string) => Project | undefined;
   deleteProject: (id: string) => void;
   renameProject: (id: string, name: string, blurb: string) => void;
@@ -303,8 +306,14 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       workspace: ws,
       getProject: (id) => ws.projects.find((p) => p.id === id),
       updateProject,
-      createProject: (name, blurb, fromDemo) => {
-        const p = W.createProject(name, blurb, fromDemo);
+      setProjectTrack: (id, track) =>
+        updateProject(id, (p) =>
+          (p.track ?? "build") === track
+            ? p
+            : addLog({ ...p, track: track === "adopt" ? "adopt" : undefined }, `Project type changed: ${TRACK_LABEL[p.track ?? "build"]} to ${TRACK_LABEL[track]}`),
+        ),
+      createProject: (name, blurb, fromDemo, track) => {
+        const p = W.createProject(name, blurb, fromDemo, track);
         setProjects((list) => [...list, p]);
         return p;
       },

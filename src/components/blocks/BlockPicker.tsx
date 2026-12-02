@@ -17,6 +17,7 @@ import {
   IconTextSize,
   IconTimeline,
   IconDatabase,
+  IconBuildingStore,
   IconVideo,
 } from "@tabler/icons-react";
 import type { BlockType } from "@/content/blocks";
@@ -48,6 +49,7 @@ const GROUPS: { name: string; items: Pick[] }[] = [
       { type: "risk", label: "Risk Register", hint: "What could go wrong, and the plan", icon: IconShieldCheck },
       { type: "modelcard", label: "Model Card", hint: "What the model is for, and its limits", icon: IconFileDescription },
       { type: "sources", label: "Data Sources", hint: "Where the data comes from, and who owns it", icon: IconDatabase },
+      { type: "vendor", label: "Vendor", hint: "A vendor's AI tool and the evidence you hold", icon: IconBuildingStore },
     ],
   },
   {

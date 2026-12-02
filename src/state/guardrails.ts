@@ -1,4 +1,4 @@
-import { GUARDRAILS } from "@/content/lifecycle";
+import { GUARDRAILS, lifecycleFor, type Track } from "@/content/lifecycle";
 import type { Project } from "@/content/demo";
 import {
   GUARDRAIL_STATUSES,
@@ -53,7 +53,7 @@ export function coverage(plan: GuardrailPlan) {
   };
 }
 
-const titleOf = (id: string) => GUARDRAILS.find((g) => g.id === id)?.title ?? id;
+const titleOf = (id: string, track?: Track) => lifecycleFor(track).guardrails.find((g) => g.id === id)?.title ?? id;
 const withPlan = (p: Project, plan: GuardrailPlan): Project => ({ ...p, guardrails: plan });
 
 export function setAnswer(p: Project, questionId: string, answer: number, today: string): Project {
@@ -70,14 +70,14 @@ export function setGuardrailStatus(p: Project, id: string, status: GuardrailStat
   const prev = stateOf(p.guardrails, id);
   if (prev.status === status) return p;
   const plan = { ...p.guardrails, statuses: { ...p.guardrails.statuses, [id]: { ...prev, status } } };
-  return addLog(withPlan(p, plan), `Guardrail: ${titleOf(id)}, ${prev.status} to ${status}`);
+  return addLog(withPlan(p, plan), `Guardrail: ${titleOf(id, p.track)}, ${prev.status} to ${status}`);
 }
 
 export function setGuardrailReason(p: Project, id: string, reason: string, today: string): Project {
   const prev = stateOf(p.guardrails, id);
   if (prev.reason === reason) return p;
   const plan = { ...p.guardrails, statuses: { ...p.guardrails.statuses, [id]: { ...prev, reason } } };
-  return addLog(withPlan(p, plan), `Guardrail reason edited: ${titleOf(id)}`, `guard-reason:${id}:${today}`);
+  return addLog(withPlan(p, plan), `Guardrail reason edited: ${titleOf(id, p.track)}`, `guard-reason:${id}:${today}`);
 }
 
 /** Repair a saved plan: unknown questions, answers and guardrails are dropped. */

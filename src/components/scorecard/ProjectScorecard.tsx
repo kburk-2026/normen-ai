@@ -25,7 +25,7 @@ const fieldClass =
 export default function ProjectScorecard() {
   const { project } = useProject();
   const card = project.scorecard;
-  const metrics = allMetrics(card);
+  const metrics = allMetrics(card, project.track);
   const counts = statusCounts(card);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [undo, setUndo] = useState<{ label: string; run: () => void } | null>(null);

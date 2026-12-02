@@ -1,5 +1,6 @@
 "use client";
 
+import VendorBlockView from "./VendorBlockView";
 import { IconAlertTriangle, IconCircleCheck, IconInfoCircle, IconMinus, IconPlus } from "@tabler/icons-react";
 import AutoTextarea from "@/components/ui/AutoTextarea";
 import { DataSources, ModelCard, RiskRegister } from "./AiBlocks";
@@ -95,6 +96,7 @@ export default function BlockContent({
   if (b.type === "risk") return <RiskRegister block={b} edit={edit} onChange={onChange} />;
   if (b.type === "modelcard") return <ModelCard block={b} edit={edit} onChange={onChange} />;
   if (b.type === "sources") return <DataSources block={b} edit={edit} onChange={onChange} />;
+  if (b.type === "vendor") return <VendorBlockView block={b} edit={edit} onChange={onChange} />;
 
   return <Table block={b} edit={edit} onChange={onChange} />;
 }

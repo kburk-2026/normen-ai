@@ -324,6 +324,19 @@ Karen's approval of a one-line plan before coding.
     accounts). Run it after any database change.
   - Do not invite South College staff until Karen has checked the
     consulting agreement on where project work may be stored.
+- **P0-2 done (Build or Adopt, with the Vendor block C-1).** Karen approved
+  the mockup 2026-12-02. `project.track` is "adopt" or missing (Build); new
+  projects ask, Tools > Project type switches it with a changelog line.
+  Adopt keeps every ID and only rewords: `lifecycleFor(track)` in
+  `src/content/lifecycle.ts` (activities 201, 203, 301, 302, 304, 402, 403;
+  criteria C-301 to C-303, C-401; measures S-301, S-302, S-401; G-302) and
+  `fitQuestions(track)` in `src/content/fitCheck.ts` (examples question,
+  owner hint; same weights and bands). Every view and export reads the
+  wording through those, never the raw lists. Vendor block
+  (`VendorBlockView.tsx`): vendor details, review dates (on the Timeline,
+  overdue when past), five evidence items with status and link; new Adopt
+  projects start with one on the Develop overview. The Field Guide still
+  shows Build wording until P1-10.
 
 ## Adding a demo page
 
@@ -350,4 +363,4 @@ the link with a real folder, run:
 - Commit as `343284727+kburk-2026@users.noreply.github.com` (set in this repo's
   git config); GitHub rejects pushes that expose the private email.
 - Phase 1 is complete. Phase 2 (milestones 7 to 18) is complete. Now working
-  through the evaluation fixes (see that section); P0-5 and P0-1 are done.
+  through the evaluation fixes (see that section); P0-5, P0-1 and P0-2 are done.

@@ -2,7 +2,7 @@
 
 import { IconChevronRight, IconShieldCheck } from "@tabler/icons-react";
 import { ToolsMenu } from "@/components/projects/ProjectTools";
-import { GUARDRAILS, GUARDRAIL_LABELS } from "@/content/lifecycle";
+import { GUARDRAIL_LABELS, lifecycleFor } from "@/content/lifecycle";
 import { PHASES } from "@/content/phases";
 import { GUARDRAIL_STATUSES, TIER_QUESTIONS, type GuardrailStatus, type Tier } from "@/content/riskTier";
 import { useProject } from "@/state/ProjectProvider";
@@ -23,6 +23,7 @@ export const GUARD_STATUS_PILL: Record<GuardrailStatus, string> = {
 /** A project's risk tier questions and the status of every guardrail. */
 export default function ProjectGuardrails() {
   const { project, setTierAnswer, setGuardrailStatus, setGuardrailReason } = useProject();
+  const { guardrails: GUARDRAILS } = lifecycleFor(project.track);
   const plan = project.guardrails;
   const c = coverage(plan);
   const required = new Set(c.tier ? requiredFor(c.tier) : []);

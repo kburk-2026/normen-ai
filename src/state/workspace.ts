@@ -7,6 +7,7 @@ import { emptyPulse } from "@/content/pulse";
 import { emptyGuardrailPlan } from "@/content/riskTier";
 import { emptyRoi } from "@/content/roi";
 import { normalizeProject } from "./project";
+import type { Track } from "@/content/lifecycle";
 
 /**
  * Everything Normen stores in the browser. `seeded` lists the sample projects
@@ -75,7 +76,7 @@ export function parseWorkspace(text: string): Workspace | null {
   }
 }
 
-export function createProject(name: string, blurb: string, fromDemo: boolean): Project {
+export function createProject(name: string, blurb: string, fromDemo: boolean, track: Track = "build"): Project {
   const now = new Date().toISOString();
   const base: Project = fromDemo
     ? structuredClone(DEMO_PROJECT)
@@ -94,14 +95,24 @@ export function createProject(name: string, blurb: string, fromDemo: boolean): P
         roi: emptyRoi(),
         targets: {},
       };
+  // A new Adopt project starts with a Vendor block on the Develop overview, where vendors are shortlisted.
+  const sections =
+    track === "adopt" && !fromDemo
+      ? {
+          ...base.sections,
+          develop: base.sections.develop.map((x) => (x.kind === "overview" ? { ...x, blocks: [newBlock("vendor", newId("b"))] } : x)),
+        }
+      : base.sections;
   return {
     ...base,
+    sections,
     id: newId("p"),
     name: name.trim() || "Untitled project",
     blurb: blurb.trim(),
     status: fromDemo ? base.status : "Draft",
     isDemo: false,
     caseStudy: undefined,
+    track: track === "adopt" ? "adopt" : undefined,
     createdAt: now,
     updatedAt: now,
     demoVersion: undefined,

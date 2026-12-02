@@ -1,7 +1,7 @@
 "use client";
 
 import { PHASES } from "@/content/phases";
-import { ACTIVITIES, CHECKPOINTS, GUARDRAILS } from "@/content/lifecycle";
+import { lifecycleFor } from "@/content/lifecycle";
 import { useProject } from "@/state/ProjectProvider";
 import { openCriteria, overrideFor } from "@/state/project";
 import { fitCheckLine, phaseLabel } from "@/lib/exportProject";
@@ -25,6 +25,9 @@ import {
   filledModelFields,
   filledRisks,
   filledSources,
+  VENDOR_EVIDENCE,
+  evidenceInHand,
+  evidenceNeeded,
   isEmptyBlock,
   riskCounts,
   riskLevel,
@@ -41,6 +44,7 @@ const MARK = { done: "☑", doing: "◐", todo: "☐" } as const;
  */
 export default function ProjectPrint({ withImages }: { withImages: boolean }) {
   const { project, statusOf } = useProject();
+  const { activities: ACTIVITIES, checkpoints: CHECKPOINTS } = lifecycleFor(project.track);
   const done = ACTIVITIES.filter((a) => statusOf(a.id) === "done").length;
 
   return (
@@ -235,6 +239,27 @@ function PrintBlocks({ blocks, withImages }: { blocks: Block[]; withImages: bool
             </PrintTitled>
           );
         }
+        if (b.type === "vendor") {
+          const who = [b.vendor, b.product].filter((x) => x.trim()).join(", ") || "Vendor";
+          const facts = [
+            ["Model it uses", b.model],
+            ["Data terms", b.terms],
+            ["Reviewed", b.reviewed && formatDate(b.reviewed)],
+            ["Next review", b.nextReview && formatDate(b.nextReview)],
+          ].filter(([, v]) => v && v.trim());
+          return (
+            <PrintTitled key={b.id} title={`Vendor: ${who} · ${evidenceInHand(b)} of ${evidenceNeeded(b)} in hand`}>
+              {facts.map(([k, v]) => (
+                <p key={k}>
+                  <span className="font-medium">{k}:</span> {v}
+                </p>
+              ))}
+              <div className="mt-1">
+                <PrintTable rows={[["Evidence", "Status", "Where"], ...VENDOR_EVIDENCE.map((e) => [e.label, b.evidence[e.key].status, b.evidence[e.key].link])]} />
+              </div>
+            </PrintTitled>
+          );
+        }
         if (b.type === "sources") {
           const rows = filledSources(b);
           return (
@@ -310,8 +335,9 @@ function PrintTable({ rows }: { rows: string[][] }) {
 /** The Scorecard in print: one table per phase, with every reading under it. */
 function PrintScorecard() {
   const { project } = useProject();
+  const track = project.track;
   const card = project.scorecard;
-  const metrics = allMetrics(card);
+  const metrics = allMetrics(card, track);
   const counts = statusCounts(card);
   return (
     <section className="mt-6">
@@ -391,6 +417,7 @@ function PrintPulse() {
 /** Guardrails in print: the tier and one row per guardrail. */
 function PrintGuardrails() {
   const { project } = useProject();
+  const { guardrails: GUARDRAILS } = lifecycleFor(project.track);
   const plan = project.guardrails;
   const c = coverage(plan);
   const required = new Set(c.tier ? requiredFor(c.tier) : []);

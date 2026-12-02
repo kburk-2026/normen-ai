@@ -1,4 +1,4 @@
-import { SCORECARD } from "@/content/lifecycle";
+import { SCORECARD, lifecycleFor, type Track } from "@/content/lifecycle";
 import { PHASES, type PhaseId } from "@/content/phases";
 import type { Project } from "@/content/demo";
 import {
@@ -25,9 +25,9 @@ export type Metric = {
 };
 
 /** Every measure for a project, in phase order: the Field Guide's, then the project's own. */
-export function allMetrics(card: Scorecard): Metric[] {
+export function allMetrics(card: Scorecard, track?: Track): Metric[] {
   return PHASES.flatMap((ph) => [
-    ...SCORECARD.filter((s) => s.phase === ph.id).map((s) => ({
+    ...lifecycleFor(track).scorecard.filter((s) => s.phase === ph.id).map((s) => ({
       id: s.id,
       phase: s.phase,
       metric: s.metric,
@@ -65,7 +65,7 @@ export function readingNumber(value: string): number | null {
 
 // ---- Changes. Each returns a new project and writes the changelog. ----
 
-const nameOf = (card: Scorecard, id: string) => allMetrics(card).find((m) => m.id === id)?.metric ?? "a measure";
+const nameOf = (card: Scorecard, id: string, track?: Track) => allMetrics(card, track).find((m) => m.id === id)?.metric ?? "a measure";
 
 function withCard(p: Project, fn: (c: Scorecard) => Scorecard): Project {
   return { ...p, scorecard: fn(p.scorecard) };
@@ -77,13 +77,13 @@ export function setTarget(p: Project, id: string, target: string, today: string)
   if (rec.target === target) return p;
   const next = withCard(p, (c) => setRecord(c, id, { ...rec, target }));
   // One line per measure per day, however much is typed.
-  return addLog(next, `Scorecard target edited: ${nameOf(p.scorecard, id)}`, `target:${id}:${today}`);
+  return addLog(next, `Scorecard target edited: ${nameOf(p.scorecard, id, p.track)}`, `target:${id}:${today}`);
 }
 
 export function addReading(p: Project, id: string, reading: Reading): Project {
   const rec = recordOf(p.scorecard, id);
   const next = withCard(p, (c) => setRecord(c, id, { ...rec, readings: byDate([...rec.readings, reading]) }));
-  return addLog(next, `Scorecard reading: ${nameOf(p.scorecard, id)}, ${reading.value} (${reading.verdict})`);
+  return addLog(next, `Scorecard reading: ${nameOf(p.scorecard, id, p.track)}, ${reading.value} (${reading.verdict})`);
 }
 
 export function deleteReading(p: Project, id: string, readingId: string): Project {
@@ -91,7 +91,7 @@ export function deleteReading(p: Project, id: string, readingId: string): Projec
   const gone = rec.readings.find((r) => r.id === readingId);
   if (!gone) return p;
   const next = withCard(p, (c) => setRecord(c, id, { ...rec, readings: rec.readings.filter((r) => r.id !== readingId) }));
-  return addLog(next, `Scorecard reading removed: ${nameOf(p.scorecard, id)}, ${gone.value}`);
+  return addLog(next, `Scorecard reading removed: ${nameOf(p.scorecard, id, p.track)}, ${gone.value}`);
 }
 
 /** Put a deleted reading back (Undo). */
@@ -99,7 +99,7 @@ export function restoreReading(p: Project, id: string, reading: Reading): Projec
   const rec = recordOf(p.scorecard, id);
   if (rec.readings.some((r) => r.id === reading.id)) return p;
   const next = withCard(p, (c) => setRecord(c, id, { ...rec, readings: byDate([...rec.readings, reading]) }));
-  return addLog(next, `Scorecard reading restored: ${nameOf(p.scorecard, id)}, ${reading.value}`);
+  return addLog(next, `Scorecard reading restored: ${nameOf(p.scorecard, id, p.track)}, ${reading.value}`);
 }
 
 export function addCustomMetric(p: Project, metric: CustomMetric): Project {

@@ -193,8 +193,8 @@ export default function ProjectsHub() {
             : undefined
         }
         onClose={() => setCreating(false)}
-        onSubmit={(name, blurb, fromDemo) => {
-          const p = ws.createProject(name, blurb, fromDemo);
+        onSubmit={(name, blurb, fromDemo, track) => {
+          const p = ws.createProject(name, blurb, fromDemo, track);
           router.push(`/workbench/${p.id}`);
         }}
       />
@@ -274,6 +274,9 @@ function ProjectCard({
           <span className="ml-2 rounded-full bg-canvas px-2 py-0.5 align-middle font-sans text-[11px] font-normal text-muted">
             {p.isDemo ? "Demo" : "Case study"}
           </span>
+        )}
+        {p.track === "adopt" && (
+          <span className="ml-2 rounded-full bg-canvas px-2 py-0.5 align-middle font-sans text-[11px] font-normal text-muted">Adopt</span>
         )}
       </h2>
       {p.blurb && <p className="mt-1 text-sm text-muted">{p.blurb}</p>}

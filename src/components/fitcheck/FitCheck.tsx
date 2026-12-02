@@ -4,7 +4,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { IconAlertTriangle, IconArrowRight, IconCircleCheck, IconRefresh, IconTarget } from "@tabler/icons-react";
 import Mascot from "@/components/Mascot";
-import { FIT_BANDS, FIT_QUESTIONS, scoreFit, type FitBand } from "@/content/fitCheck";
+import { FIT_BANDS, fitQuestions, scoreFit, type FitBand } from "@/content/fitCheck";
+import { TRACK_LABEL, type Track } from "@/content/lifecycle";
+import TrackChoice from "@/components/projects/TrackChoice";
 import { formatDate, today } from "@/lib/format";
 import { useWorkspace } from "@/state/ProjectProvider";
 
@@ -17,6 +19,15 @@ const TONE: Record<FitBand, string> = { good: "text-orange", simpler: "text-stee
 
 export default function FitCheck() {
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const { projects } = useWorkspace();
+  // Opened from a project's Tools menu (?project=ID): use that project's type. Read after mount, so
+  // the server and browser render the same first page.
+  const [asked, setAsked] = useState("");
+  useEffect(() => setAsked(new URLSearchParams(window.location.search).get("project") ?? ""), []);
+  const preset = projects.find((p) => p.id === asked);
+  const [picked, setPicked] = useState<Track>("build");
+  const track: Track = preset ? (preset.track ?? "build") : picked;
+  const FIT_QUESTIONS = fitQuestions(track);
   const result = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const answered = Object.keys(answers).length;
@@ -47,6 +58,17 @@ export default function FitCheck() {
           </p>
         </div>
       </div>
+
+      {preset ? (
+        <p className="mt-6 text-sm text-muted">
+          Questions for {preset.name}, a{track === "adopt" ? "n Adopt" : " Build"} project.
+        </p>
+      ) : (
+        <div className="mt-6 rounded-2xl bg-surface p-5">
+          <TrackChoice value={picked} onChange={setPicked} name="fit-track" />
+          <p className="mt-2 text-xs text-faint">Two questions change for a vendor tool. Your answers carry over if you switch.</p>
+        </div>
+      )}
 
       <p className="mt-6 font-mono text-xs text-faint" aria-live="polite">
         {answered} of {FIT_QUESTIONS.length} answered
@@ -97,7 +119,7 @@ export default function FitCheck() {
 
       <div ref={result} className="mt-8 scroll-mt-24">
         {complete ? (
-          <Result answers={answers} onStartOver={startOver} />
+          <Result answers={answers} track={track} onStartOver={startOver} />
         ) : (
           <p className="rounded-2xl border border-dashed border-line p-5 text-sm text-muted">
             Your result appears here once all ten questions are answered.
@@ -108,8 +130,8 @@ export default function FitCheck() {
   );
 }
 
-function Result({ answers, onStartOver }: { answers: Record<string, number>; onStartOver: () => void }) {
-  const r = scoreFit(answers);
+function Result({ answers, track, onStartOver }: { answers: Record<string, number>; track: Track; onStartOver: () => void }) {
+  const r = scoreFit(answers, track);
   const band = FIT_BANDS[r.band];
 
   return (
@@ -153,7 +175,7 @@ function Result({ answers, onStartOver }: { answers: Record<string, number>; onS
         ),
       )}
 
-      <SaveResult key={JSON.stringify(answers)} score={r.score} band={r.band} capped={r.capped} />
+      <SaveResult key={JSON.stringify(answers)} score={r.score} band={r.band} capped={r.capped} track={track} />
 
       <div className="mt-6 flex flex-wrap gap-3">
         {r.band === "good" && (
@@ -180,7 +202,7 @@ function Result({ answers, onStartOver }: { answers: Record<string, number>; onS
  * Save the result to a project, where it shows as evidence on the Conceive
  * checkpoint. Arriving from a project's Tools menu (?project=ID) skips the picker.
  */
-function SaveResult({ score, band, capped }: { score: number; band: FitBand; capped: boolean }) {
+function SaveResult({ score, band, capped, track }: { score: number; band: FitBand; capped: boolean; track: Track }) {
   const { loaded, projects, saveFitCheck } = useWorkspace();
   // Read ?project= straight from the address. This component only ever renders in the browser
   // (after the last answer), and useSearchParams would force a Suspense boundary around the whole
@@ -253,6 +275,11 @@ function SaveResult({ score, band, capped }: { score: number; band: FitBand; cap
           {target && savedTo?.id === target.id ? "Saved" : "Save result"}
         </button>
       </div>
+      {target && (target.track ?? "build") !== track && (
+        <p className="mt-2 text-xs text-tan-soft">
+          You answered the {TRACK_LABEL[track]} questions, but {target.name} is a {TRACK_LABEL[target.track ?? "build"]} project.
+        </p>
+      )}
       {target?.fitCheck && !savedTo && (
         <p className="mt-2 text-xs text-faint">
           This replaces the result saved {formatDate(target.fitCheck.at)} ({target.fitCheck.score} out of 100). The old score stays

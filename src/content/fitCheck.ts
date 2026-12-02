@@ -4,6 +4,8 @@
  * Scoring is transparent: each answer earns a share of its question's weight.
  */
 
+import type { Track } from "./lifecycle";
+
 export type FitAnswer = {
   label: string;
   /** Share of the question's weight this answer earns, 0 to 1. */
@@ -153,6 +155,32 @@ export const FIT_QUESTIONS: FitQuestion[] = [
   },
 ];
 
+/**
+ * Adopting a vendor tool (P0-2): the same ten questions, weights and bands, so
+ * scores compare, with the two that assume model building reworded. Answer
+ * counts match, so answers carry over if someone switches.
+ */
+const ADOPT_FIT: Record<string, Partial<FitQuestion>> = {
+  examples: {
+    question: "Can you test it on real examples of your own work?",
+    hint: "Vendor tools are judged on your work, not on their demo.",
+    strength: "There are real examples to test the tool on.",
+    answers: [
+      { label: "Not yet", points: 0, watchOut: "No test examples yet. Collect about 20 real pieces of work, with what good looks like, before any trial." },
+      { label: "A few", points: 0.5 },
+      { label: "A set, with what a good result looks like", points: 1 },
+    ],
+  },
+  owner: { hint: "Vendors change their tools without notice. Someone has to watch output quality and the contract." },
+};
+
+const ADOPT_QUESTIONS: FitQuestion[] = FIT_QUESTIONS.map((q) => ({ ...q, ...ADOPT_FIT[q.id] }));
+
+/** The questions for a project that builds a model, or one that adopts a vendor tool. */
+export function fitQuestions(track?: Track): FitQuestion[] {
+  return track === "adopt" ? ADOPT_QUESTIONS : FIT_QUESTIONS;
+}
+
 export type FitBand = "good" | "simpler" | "no";
 
 export const FIT_BANDS: Record<FitBand, { min: number; title: string; body: string }> = {
@@ -162,12 +190,12 @@ export const FIT_BANDS: Record<FitBand, { min: number; title: string; body: stri
 };
 
 /** Answers are indexes into each question's answers, keyed by question ID. */
-export function scoreFit(answers: Record<string, number>) {
+export function scoreFit(answers: Record<string, number>, track?: Track) {
   let score = 0;
   let capped = false;
   const strengths: string[] = [];
   const watchOuts: string[] = [];
-  for (const q of FIT_QUESTIONS) {
+  for (const q of fitQuestions(track)) {
     const i = answers[q.id];
     if (i === undefined) continue;
     const a = q.answers[i];

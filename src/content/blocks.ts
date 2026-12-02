@@ -108,6 +108,40 @@ export type SourceRow = {
 };
 export type SourcesBlock = { id: string; type: "sources"; rows: SourceRow[] };
 
+// ---- Vendor block (P0-2, C-1): a vendor's AI tool and the evidence the team holds. Links only, no uploads. ----
+
+export const EVIDENCE_STATUSES = ["Missing", "Requested", "Have it", "Not needed"] as const;
+export type EvidenceStatus = (typeof EVIDENCE_STATUSES)[number];
+export const VENDOR_EVIDENCE = [
+  { key: "dpa", label: "Data protection agreement, with FERPA terms if students' data is involved", why: "Says what the vendor may do with your data" },
+  { key: "access", label: "Accessibility report (VPAT or ACR)", why: "Shows how the tool meets WCAG" },
+  { key: "security", label: "Security report (SOC 2 Type II or similar)", why: "An auditor checked their security controls" },
+  { key: "retention", label: "Data retention terms", why: "How long they keep prompts and outputs" },
+  { key: "training", label: "Training opt-out", why: "Your content is not used to train their models" },
+] as const;
+export type EvidenceKey = (typeof VENDOR_EVIDENCE)[number]["key"];
+export type EvidenceItem = { status: EvidenceStatus; /** A web address or where to find it, e.g. "DPA, section 4". */ link: string };
+export type VendorBlock = {
+  id: string;
+  type: "vendor";
+  vendor: string;
+  product: string;
+  /** The model the tool uses, as the vendor states it. */
+  model: string;
+  /** The data terms in one line. */
+  terms: string;
+  /** YYYY-MM-DD or "". */
+  reviewed: string;
+  nextReview: string;
+  evidence: Record<EvidenceKey, EvidenceItem>;
+};
+
+/** New vendors start with nothing in hand: no evidence looks collected by default. */
+export const emptyEvidence = () =>
+  Object.fromEntries(VENDOR_EVIDENCE.map((e) => [e.key, { status: "Missing", link: "" }])) as Record<EvidenceKey, EvidenceItem>;
+export const evidenceInHand = (b: VendorBlock) => VENDOR_EVIDENCE.filter((e) => b.evidence[e.key].status === "Have it").length;
+export const evidenceNeeded = (b: VendorBlock) => VENDOR_EVIDENCE.filter((e) => b.evidence[e.key].status !== "Not needed").length;
+
 // ---- Media blocks (milestone 11). Web addresses only: no uploads until phase 3 storage. ----
 
 export type ImageBlock = {
@@ -126,6 +160,7 @@ export type LinksBlock = { id: string; type: "links"; rows: LinkRow[] };
 export type RoiBlock = { id: string; type: "roi"; title: string; model: RoiModel };
 
 export type Block =
+  | VendorBlock
   | RoiBlock
   | ImageBlock
   | VideoBlock
@@ -178,6 +213,8 @@ export function newBlock(type: BlockType, id: string): Block {
       return { id, type, rows: [newLink()] };
     case "roi":
       return { id, type, title: "ROI estimate", model: emptyRoi() };
+    case "vendor":
+      return { id, type, vendor: "", product: "", model: "", terms: "", reviewed: "", nextReview: "", evidence: emptyEvidence() };
   }
 }
 
@@ -348,6 +385,23 @@ export function normalizeBlocks(raw: unknown): Block[] {
       case "roi":
         out.push({ id, type: "roi", title: str(b.title) || "ROI estimate", model: normalizeRoi(b.model) });
         break;
+      case "vendor": {
+        const saved = (b.evidence && typeof b.evidence === "object" ? b.evidence : {}) as Record<string, { status?: unknown; link?: unknown }>;
+        out.push({
+          id,
+          type: "vendor",
+          vendor: str(b.vendor),
+          product: str(b.product),
+          model: str(b.model),
+          terms: str(b.terms),
+          reviewed: day(b.reviewed),
+          nextReview: day(b.nextReview),
+          evidence: Object.fromEntries(
+            VENDOR_EVIDENCE.map((e) => [e.key, { status: oneOf(EVIDENCE_STATUSES, saved[e.key]?.status), link: str(saved[e.key]?.link) }]),
+          ) as Record<EvidenceKey, EvidenceItem>,
+        });
+        break;
+      }
       case "image":
         out.push({ id, type: "image", url: str(b.url), alt: str(b.alt), caption: str(b.caption) });
         break;
@@ -396,6 +450,7 @@ export function isEmptyBlock(b: Block) {
   if (b.type === "links") return filledLinks(b).length === 0;
   if (b.type === "risk") return filledRisks(b).length === 0;
   if (b.type === "sources") return filledSources(b).length === 0;
+  if (b.type === "vendor") return !(b.vendor + b.product + b.model + b.terms).trim() && evidenceInHand(b) === 0;
   if (b.type === "modelcard") return filledModelFields(b).length === 0 && filledMetrics(b).length === 0;
   return !b.text.trim();
 }

@@ -5,6 +5,7 @@ import type { Scorecard } from "./scorecard";
 import { emptyPulse, type Pulse } from "./pulse";
 import type { GuardrailPlan } from "./riskTier";
 import type { RoiModel } from "./roi";
+import type { Track } from "./lifecycle";
 
 export type { Block };
 
@@ -62,6 +63,8 @@ export type Project = {
   status: ProjectStatus;
   /** True only for the seeded Expense triage demo. */
   isDemo?: boolean;
+  /** Building a model, or adopting a vendor's AI tool. Missing means "build". */
+  track?: Track;
   /** True only for the seeded Career Studio case study: a real project, anonymized. */
   caseStudy?: boolean;
   /** Demo only: the DEMO_VERSION this save was last brought up to. */

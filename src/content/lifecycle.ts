@@ -160,3 +160,62 @@ export const CHECKPOINTS: CheckpointCriterion[] = [
   { id: "C-702", phase: "retire", source: "course", text: "Data is deleted or archived under policy." },
   { id: "C-703", phase: "retire", source: "claude", text: "Lessons are written up and shared." },
 ];
+
+// ---------- Build or Adopt (P0-2) ----------
+
+/**
+ * A project either builds a model or adopts a vendor's AI tool. Adopt keeps
+ * every ID (so progress carries over if a project switches) and swaps the
+ * wording of the items that assume model building. Claude's draft, approved
+ * by Karen with the P0-2 mockup on 2026-12-02.
+ */
+export type Track = "build" | "adopt";
+
+export const TRACK_LABEL: Record<Track, string> = { build: "Build", adopt: "Adopt" };
+
+const ADOPT_ACTIVITIES: Record<string, Pick<Activity, "title" | "detail">> = {
+  "NRM-201": { title: "Decide what data the tool may see", detail: "What it needs to do the job, and what must never go into it." },
+  "NRM-203": { title: "Set tool requirements", detail: "Quality bar, cost per seat, and the data terms and accessibility you require." },
+  "NRM-301": { title: "Shortlist vendors", detail: "Compare two or three tools against your requirements. Collect each vendor's evidence in a Vendor block." },
+  "NRM-302": { title: "Run a sandbox trial", detail: "Try the shortlist on your own examples, with no live data, and record the results." },
+  "NRM-304": { title: "Configure the chosen tool", detail: "Settings, prompts or templates, who has access, and where it sits in the work." },
+  "NRM-402": { title: "Compare pilot results to the sandbox trial", detail: "Find where the tool does worse on real work than it did in the trial, and why." },
+  "NRM-403": { title: "Test the edge cases", detail: "Bad inputs, unusual cases, and prompts that try to get around its rules." },
+};
+
+const ADOPT_CHECKPOINTS: Record<string, string> = {
+  "C-301": "The chosen tool meets the trial targets on your own examples.",
+  "C-302": "Outputs are checked across the groups that matter, such as course level or language, or every gap has a written fix.",
+  "C-303": "The configured tool is demoed to the sponsor, and the vendor's data terms are signed off.",
+  "C-401": "Pilot results hold up against the sandbox trial.",
+};
+
+const ADOPT_SCORECARD: Record<string, Pick<ScorecardItem, "metric" | "measure" | "exampleTarget">> = {
+  "S-301": { metric: "Output quality", measure: "Share of trial outputs reviewers rate usable", exampleTarget: "80% or more" },
+  "S-302": { metric: "Accessibility pass rate", measure: "Share of outputs that pass an accessibility check", exampleTarget: "100%" },
+  "S-401": { metric: "Pilot output quality", measure: "Reviewed sample of real outputs", exampleTarget: "Within 5 points of the trial" },
+};
+
+const ADOPT_GUARDRAILS: Record<string, Pick<Guardrail, "title" | "detail">> = {
+  "G-302": { title: "Keep a trial log", detail: "Record the tool and version, settings, examples used and results, so the trial can be repeated." },
+};
+
+export type Lifecycle = {
+  activities: Activity[];
+  checkpoints: CheckpointCriterion[];
+  scorecard: ScorecardItem[];
+  guardrails: Guardrail[];
+};
+
+const BUILD: Lifecycle = { activities: ACTIVITIES, checkpoints: CHECKPOINTS, scorecard: SCORECARD, guardrails: GUARDRAILS };
+const ADOPT: Lifecycle = {
+  activities: ACTIVITIES.map((a) => ({ ...a, ...ADOPT_ACTIVITIES[a.id] })),
+  checkpoints: CHECKPOINTS.map((c) => (ADOPT_CHECKPOINTS[c.id] ? { ...c, text: ADOPT_CHECKPOINTS[c.id] } : c)),
+  scorecard: SCORECARD.map((s) => ({ ...s, ...ADOPT_SCORECARD[s.id] })),
+  guardrails: GUARDRAILS.map((g) => ({ ...g, ...ADOPT_GUARDRAILS[g.id] })),
+};
+
+/** The activities, checkpoints, measures and guardrails, worded for a project's track. */
+export function lifecycleFor(track: Track | undefined): Lifecycle {
+  return track === "adopt" ? ADOPT : BUILD;
+}

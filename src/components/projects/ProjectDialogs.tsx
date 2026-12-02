@@ -1,5 +1,7 @@
 "use client";
 
+import TrackChoice from "./TrackChoice";
+import type { Track } from "@/content/lifecycle";
 import { useState } from "react";
 import { IconDownload } from "@tabler/icons-react";
 import { today } from "@/lib/format";
@@ -40,7 +42,7 @@ export function ProjectFormDialog({
   onClose: () => void;
   /** When set, the dialog edits this project instead of creating one. */
   editing?: Project;
-  onSubmit: (name: string, blurb: string, fromDemo: boolean) => void;
+  onSubmit: (name: string, blurb: string, fromDemo: boolean, track: Track) => void;
   /** A line shown when creating, e.g. the shared-workspace data notice. */
   notice?: string;
 }) {
@@ -59,9 +61,10 @@ function ProjectForm({
 }: {
   editing?: Project;
   onClose: () => void;
-  onSubmit: (name: string, blurb: string, fromDemo: boolean) => void;
+  onSubmit: (name: string, blurb: string, fromDemo: boolean, track: Track) => void;
   notice?: string;
 }) {
+  const [track, setTrack] = useState<Track>("build");
   const [name, setName] = useState(editing?.name ?? "");
   const [blurb, setBlurb] = useState(editing?.blurb ?? "");
   const [fromDemo, setFromDemo] = useState(false);
@@ -72,7 +75,7 @@ function ProjectForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (!ok) return;
-        onSubmit(name, blurb, fromDemo);
+        onSubmit(name, blurb, fromDemo, track);
         onClose();
       }}
     >
@@ -97,6 +100,7 @@ function ProjectForm({
         placeholder="What should it do, and for whom?"
         className={inputClass}
       />
+      {!editing && <TrackChoice value={track} onChange={setTrack} name="new-project-track" />}
       {!editing && (
         <fieldset className="mt-3">
           <legend className="text-sm font-medium">Start from</legend>

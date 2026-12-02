@@ -2,7 +2,7 @@
 
 import { IconChevronDown } from "@tabler/icons-react";
 import { PHASES, STAGES, type PhaseId } from "@/content/phases";
-import { ACTIVITIES } from "@/content/lifecycle";
+import { lifecycleFor } from "@/content/lifecycle";
 import { useProject } from "@/state/ProjectProvider";
 import { openCriteria, overrideFor, phaseState } from "@/state/project";
 import PhaseChecklist, { PhaseBadge } from "./PhaseChecklist";
@@ -33,6 +33,7 @@ function PhaseCard({
   onPassed: (p: PhaseId) => void;
 }) {
   const { project, statusOf } = useProject();
+  const { activities: ACTIVITIES } = lifecycleFor(project.track);
   const phase = PHASES.find((p) => p.id === id)!;
   const Icon = phase.icon;
   const state = phaseState(project, id);

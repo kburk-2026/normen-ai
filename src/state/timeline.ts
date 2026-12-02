@@ -51,7 +51,7 @@ export type TimelineEvent = {
   date: string;
   text: string;
   /** Which block type it came from. */
-  from: "Timeline" | "Decision Log" | "Approval Tracker";
+  from: "Timeline" | "Decision Log" | "Approval Tracker" | "Vendor";
   /** Where it lives, for a link. */
   phase: PhaseId;
   sectionId: string;
@@ -62,7 +62,7 @@ export type TimelineEvent = {
   done?: boolean;
 };
 
-/** Every dated milestone, decision and approval in the project's blocks, oldest first. */
+/** Every dated milestone, decision, approval and vendor review in the project's blocks, oldest first. */
 export function timelineEvents(p: Project, today: string): TimelineEvent[] {
   const out: TimelineEvent[] = [];
   for (const ph of PHASES) {
@@ -77,6 +77,10 @@ export function timelineEvents(p: Project, today: string): TimelineEvent[] {
           for (const r of b.rows)
             if (r.date && r.decision.trim())
               out.push({ ...where, date: r.date, from: "Decision Log", overdue: false, text: r.status === "Made" ? `Decided: ${r.decision.trim()}` : `Decision (${r.status.toLowerCase()}): ${r.decision.trim()}` });
+        } else if (b.type === "vendor") {
+          const who = (b.product || b.vendor).trim() || "vendor";
+          if (b.reviewed) out.push({ ...where, date: b.reviewed, from: "Vendor", overdue: false, text: `Vendor reviewed: ${who}` });
+          if (b.nextReview) out.push({ ...where, date: b.nextReview, from: "Vendor", overdue: b.nextReview < today, text: `Vendor review due: ${who}` });
         } else if (b.type === "approval") {
           for (const r of b.rows)
             if (r.date && r.item.trim())

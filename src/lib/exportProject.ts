@@ -1,5 +1,5 @@
 import { PHASES, type PhaseId } from "@/content/phases";
-import { ACTIVITIES, CHECKPOINTS, GUARDRAILS } from "@/content/lifecycle";
+import { ACTIVITIES, lifecycleFor } from "@/content/lifecycle";
 import type { ActivityStatus, FitResult, Project } from "@/content/demo";
 import { FIT_BANDS } from "@/content/fitCheck";
 import { logByDay } from "@/state/log";
@@ -20,6 +20,9 @@ import {
   filledModelFields,
   filledRisks,
   filledSources,
+  VENDOR_EVIDENCE,
+  evidenceInHand,
+  evidenceNeeded,
   isEmptyBlock,
   riskCounts,
   riskLevel,
@@ -89,7 +92,7 @@ export function fitCheckLine(f: FitResult) {
 /** The Scorecard: each phase's measures with target, latest reading and status, then every reading. */
 function scorecardToMarkdown(project: Project): string[] {
   const card = project.scorecard;
-  const metrics = allMetrics(card);
+  const metrics = allMetrics(card, project.track);
   const counts = statusCounts(card);
   const out = ["", "## Scorecard", "", STATUS_ORDER.map((s) => `${counts[s]} ${s.toLowerCase()}`).join(", ") + "."];
   for (const phase of PHASES) {
@@ -181,6 +184,7 @@ function roiToMarkdown(heading: string, model: RoiModel): string[] {
 
 /** Guardrails: the risk tier, what set it, and every guardrail's status. */
 function guardrailsToMarkdown(project: Project): string[] {
+  const { guardrails: GUARDRAILS } = lifecycleFor(project.track);
   const plan = project.guardrails;
   const c = coverage(plan);
   const required = new Set(c.tier ? requiredFor(c.tier) : []);
@@ -242,6 +246,7 @@ function pulseToMarkdown(project: Project): string[] {
 
 /** A phase's Checklist: activities, checkpoint criteria and any override. */
 function checklistToMarkdown(project: Project, phaseId: PhaseId): string[] {
+  const { activities: ACTIVITIES, checkpoints: CHECKPOINTS } = lifecycleFor(project.track);
   const out: string[] = [];
   for (const a of ACTIVITIES.filter((x) => x.phase === phaseId))
     out.push(`- ${BOX[project.activities[a.id] ?? "todo"]} ${a.id} ${a.title}`);
@@ -329,6 +334,12 @@ export function blocksToMarkdown(blocks: Block[]): string[] {
       for (const f of filledModelFields(b)) out.push(`- **${f.label}:** ${b.fields[f.key].trim().replace(/\n+/g, " ")}`);
       const metrics = filledMetrics(b);
       if (metrics.length) out.push("", ...table([["Measure", "Result", "Target"], ...metrics.map((m) => [m.name, m.result, m.target])]));
+    } else if (b.type === "vendor") {
+      const who = [b.vendor, b.product].filter((x) => x.trim()).join(", ") || "Vendor";
+      out.push(`**Vendor: ${who}** (${evidenceInHand(b)} of ${evidenceNeeded(b)} pieces of evidence in hand)`, "");
+      for (const [label, v] of [["Model it uses", b.model], ["Data terms", b.terms], ["Reviewed", b.reviewed && formatDate(b.reviewed)], ["Next review", b.nextReview && formatDate(b.nextReview)]] as const)
+        if (v && v.trim()) out.push(`- **${label}:** ${v.trim()}`);
+      out.push("", ...table([["Evidence", "Status", "Where"], ...VENDOR_EVIDENCE.map((e) => [e.label, b.evidence[e.key].status, b.evidence[e.key].link])]));
     } else if (b.type === "sources") {
       const rows = filledSources(b);
       out.push(

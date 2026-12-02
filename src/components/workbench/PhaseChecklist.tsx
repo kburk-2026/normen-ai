@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { IconAlertTriangle, IconLock, IconLockOpen, IconShieldCheck } from "@tabler/icons-react";
 import { PHASES, STAGES, type PhaseId } from "@/content/phases";
-import { ACTIVITIES, GUARDRAILS, GUARDRAIL_LABELS } from "@/content/lifecycle";
+import { GUARDRAIL_LABELS, lifecycleFor } from "@/content/lifecycle";
 import { useProject } from "@/state/ProjectProvider";
 import { phaseState, type PhaseState } from "@/state/project";
 import { requiredFor, stateOf, tierOf } from "@/state/guardrails";
@@ -22,6 +22,7 @@ export default function PhaseChecklist({
   onPassed: (p: PhaseId) => void;
 }) {
   const { project } = useProject();
+  const { activities: ACTIVITIES, guardrails: GUARDRAILS } = lifecycleFor(project.track);
   const phase = PHASES.find((p) => p.id === id)!;
   const state = phaseState(project, id);
   const acts = ACTIVITIES.filter((a) => a.phase === id);

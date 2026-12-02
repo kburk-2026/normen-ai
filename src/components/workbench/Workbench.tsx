@@ -27,7 +27,10 @@ export default function Workbench({ view }: { view: View }) {
       <div className="print:hidden">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs text-faint">{projectKind(project)}</p>
+            <p className="font-mono text-xs text-faint">
+              {projectKind(project)}
+              {project.track === "adopt" && " · Adopting a vendor tool"}
+            </p>
             <h1 className="mt-1 font-display text-3xl font-medium tracking-tight">{project.name}</h1>
             <p className="mt-2 max-w-xl text-muted">{project.blurb}</p>
           </div>
