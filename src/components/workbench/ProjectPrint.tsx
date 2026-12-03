@@ -1,6 +1,7 @@
 "use client";
 
 import { PHASES } from "@/content/phases";
+import type { ActivityDetail } from "@/content/demo";
 import { lifecycleFor } from "@/content/lifecycle";
 import { useProject } from "@/state/ProjectProvider";
 import { openCriteria, overrideFor } from "@/state/project";
@@ -83,6 +84,7 @@ export default function ProjectPrint({ withImages }: { withImages: boolean }) {
                     {ACTIVITIES.filter((a) => a.phase === phase.id).map((a) => (
                       <li key={a.id}>
                         {MARK[statusOf(a.id)]} <span className="font-mono text-[9pt] text-neutral-500">{a.id}</span> {a.title}
+                        <PrintDetail d={project.details?.[a.id]} />
                       </li>
                     ))}
                   </ul>
@@ -521,5 +523,23 @@ function PrintTimeline() {
         </ul>
       )}
     </section>
+  );
+}
+
+/** Owner, due date, notes and links under an activity. Comments stay out of print. */
+function PrintDetail({ d }: { d: ActivityDetail | undefined }) {
+  if (!d) return null;
+  const facts = [d.owner && `Owner: ${d.owner}`, d.due && `Due ${formatDate(d.due)}`].filter(Boolean).join(" · ");
+  if (!facts && !d.notes?.trim() && !d.links?.length) return null;
+  return (
+    <div className="ml-6 text-[9pt] text-neutral-600">
+      {facts && <p>{facts}</p>}
+      {d.notes?.trim() && <p className="whitespace-pre-wrap">{d.notes.trim()}</p>}
+      {d.links?.map((l) => (
+        <p key={l.id}>
+          {l.label}: {l.url}
+        </p>
+      ))}
+    </div>
   );
 }

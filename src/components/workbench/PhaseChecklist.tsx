@@ -10,6 +10,7 @@ import { requiredFor, stateOf, tierOf } from "@/state/guardrails";
 import { GUARD_STATUS_PILL } from "@/components/guardrails/ProjectGuardrails";
 import CheckpointPanel from "./CheckpointPanel";
 import StatusButton from "./StatusButton";
+import { ActivityMeta, ActivityTitle } from "./ActivityDrawer";
 
 /** A phase's activities, guardrails and checkpoint. Used in the All phases list and each phase's Checklist section. */
 export default function PhaseChecklist({
@@ -40,8 +41,9 @@ export default function PhaseChecklist({
             <StatusButton activity={a} locked={state === "locked"} />
             <span className="pt-0.5 font-mono text-xs text-faint">{a.id}</span>
             <span>
-              <span className="block text-sm font-medium">{a.title}</span>
+              <ActivityTitle id={a.id} title={a.title} className="block text-sm" />
               <span className="mt-0.5 block text-sm text-muted">{a.detail}</span>
+              <ActivityMeta id={a.id} />
             </span>
             <span className={`rounded-full px-2 py-0.5 text-xs ${STAGES[a.stage].tag}`}>{STAGES[a.stage].label}</span>
           </li>

@@ -7,7 +7,7 @@ import type { AlertLines, CheckIn, Incident } from "@/content/pulse";
 import type { GuardrailStatus } from "@/content/riskTier";
 import type { RoiModel } from "@/content/roi";
 import { CASE_STUDY_ID, CASE_STUDY_PROJECT } from "@/content/caseStudy";
-import { DEMO_ID, DEMO_PROJECT, type ActivityStatus, type FitResult, type Project, type ProjectStatus, type Section } from "@/content/demo";
+import { DEMO_ID, DEMO_PROJECT, type ActivityDetail, type ActivityStatus, type FitResult, type Project, type ProjectStatus, type Section } from "@/content/demo";
 import { FIT_BANDS } from "@/content/fitCheck";
 import { TRACK_LABEL, type Track } from "@/content/lifecycle";
 import type { PhaseId } from "@/content/phases";
@@ -18,6 +18,7 @@ import * as S from "./scorecard";
 import * as PL from "./pulse";
 import * as G from "./guardrails";
 import * as T from "./timeline";
+import * as D from "./details";
 import type * as C from "./cloud";
 import { addLog, logEdit, phaseName } from "./log";
 
@@ -364,6 +365,20 @@ type ProjectValue = {
   project: Project;
   statusOf: (activityId: string) => ActivityStatus;
   setStatus: (activityId: string, status: ActivityStatus) => void;
+  /** Owner, due date, notes, links and comments. Owner and due date changes are logged. */
+  detailOf: (activityId: string) => ActivityDetail;
+  setOwner: (activityId: string, owner: string) => void;
+  setDue: (activityId: string, due: string) => void;
+  setNotes: (activityId: string, notes: string) => void;
+  addLink: (activityId: string, label: string, url: string) => void;
+  removeLink: (activityId: string, linkId: string) => void;
+  /** Signed with the person's email in a shared workspace, or "" in this browser. */
+  addComment: (activityId: string, text: string) => void;
+  deleteComment: (activityId: string, commentId: string) => void;
+  /** Who is commenting: an email in a shared workspace, "" in this browser. */
+  me: string;
+  /** Viewers of a shared workspace can't change anything. */
+  readOnly: boolean;
   toggleCheck: (criterionId: string) => void;
   pass: (phase: PhaseId) => void;
   passWithOverride: (phase: PhaseId, reason: string) => void;
@@ -414,8 +429,10 @@ const edited = (before: Project, after: Project, phase: PhaseId, sectionId: stri
 
 /** Binds the Workbench components to one project from the workspace. */
 export function ProjectScope({ project, children }: { project: Project; children: React.ReactNode }) {
-  const { updateProject, resetDemo } = useWorkspace();
+  const { updateProject, resetDemo, session, space, cloud } = useWorkspace();
   const id = project.id;
+  const me = space !== LOCAL_SPACE ? (session?.email ?? "") : "";
+  const readOnly = space !== LOCAL_SPACE && cloud?.role === "viewer";
   const update = useCallback((fn: (p: Project) => Project) => updateProject(id, fn), [updateProject, id]);
 
   const value = useMemo<ProjectValue>(
@@ -424,6 +441,23 @@ export function ProjectScope({ project, children }: { project: Project; children
       statusOf: (activityId) => project.activities[activityId] ?? "todo",
       setStatus: (activityId, status) =>
         update((p) => ({ ...p, activities: { ...p.activities, [activityId]: status } })),
+      detailOf: (activityId) => D.detailOf(project, activityId),
+      setOwner: (activityId, owner) => update((p) => D.setOwner(p, activityId, owner)),
+      setDue: (activityId, due) => update((p) => D.setDue(p, activityId, due)),
+      setNotes: (activityId, notes) => update((p) => D.setNotes(p, activityId, notes)),
+      addLink: (activityId, label, url) => {
+        if (!D.isWebLink(url)) return;
+        const u = url.trim();
+        update((p) => D.addLink(p, activityId, { id: W.newId("ln"), label: label.trim() || u, url: u }));
+      },
+      removeLink: (activityId, linkId) => update((p) => D.removeLink(p, activityId, linkId)),
+      addComment: (activityId, text) => {
+        if (!text.trim()) return;
+        update((p) => D.addComment(p, activityId, { id: W.newId("cm"), by: me, at: new Date().toISOString(), text: text.trim() }));
+      },
+      deleteComment: (activityId, commentId) => update((p) => D.deleteComment(p, activityId, commentId)),
+      me,
+      readOnly,
       toggleCheck: (criterionId) => update((p) => P.toggleCheck(p, criterionId)),
       pass: (phase) => update((p) => logged(p, P.pass(p, phase, today()), `${phaseName(phase)} checkpoint passed`)),
       passWithOverride: (phase, reason) =>
@@ -505,7 +539,7 @@ export function ProjectScope({ project, children }: { project: Project; children
       setRoi: (roi) => update((p) => addLog({ ...p, roi }, "ROI model edited", `roi:${today()}`)),
       setPhaseTarget: (phase, date) => update((p) => T.setPhaseTarget(p, phase, date)),
     }),
-    [project, update, resetDemo],
+    [project, update, resetDemo, me, readOnly],
   );
 
   return <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>;

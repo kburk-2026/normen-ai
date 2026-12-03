@@ -2,6 +2,7 @@ import { PHASES, type PhaseId } from "@/content/phases";
 import type { Project } from "@/content/demo";
 import { formatDate, localDay } from "@/lib/format";
 import { addLog } from "./log";
+import { lifecycleFor } from "@/content/lifecycle";
 
 export type SpanState = "passed" | "current" | "locked";
 
@@ -51,7 +52,9 @@ export type TimelineEvent = {
   date: string;
   text: string;
   /** Which block type it came from. */
-  from: "Timeline" | "Decision Log" | "Approval Tracker" | "Vendor";
+  from: "Timeline" | "Decision Log" | "Approval Tracker" | "Vendor" | "Activity";
+  /** Activity due dates only: the activity, whose drawer the link opens. */
+  activityId?: string;
   /** Where it lives, for a link. */
   phase: PhaseId;
   sectionId: string;
@@ -62,7 +65,7 @@ export type TimelineEvent = {
   done?: boolean;
 };
 
-/** Every dated milestone, decision, approval and vendor review in the project's blocks, oldest first. */
+/** Every dated milestone, decision, approval and vendor review in the project's blocks, and every activity due date, oldest first. */
 export function timelineEvents(p: Project, today: string): TimelineEvent[] {
   const out: TimelineEvent[] = [];
   for (const ph of PHASES) {
@@ -88,6 +91,13 @@ export function timelineEvents(p: Project, today: string): TimelineEvent[] {
         }
       }
     }
+  }
+  // Activity due dates, from the activity details. sectionId is unused for these: the link opens the drawer.
+  for (const a of lifecycleFor(p.track).activities) {
+    const due = p.details?.[a.id]?.due;
+    if (!due) continue;
+    const done = (p.activities[a.id] ?? "todo") === "done";
+    out.push({ phase: a.phase, sectionId: "", sectionTitle: "Checklist", date: due, from: "Activity", activityId: a.id, done, overdue: !done && due < today, text: `Due: ${a.id} ${a.title}` });
   }
   return out.map((e, i) => ({ e, i })).sort((a, b) => a.e.date.localeCompare(b.e.date) || a.i - b.i).map((x) => x.e);
 }

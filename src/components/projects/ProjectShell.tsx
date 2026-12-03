@@ -29,6 +29,7 @@ import SaveProblem from "@/components/account/SaveProblem";
 import { ProjectScope, useProject, useWorkspace } from "@/state/ProjectProvider";
 import { phaseState } from "@/state/project";
 import { ProjectToolsProvider } from "./ProjectTools";
+import { ActivityDrawerProvider } from "@/components/workbench/ActivityDrawer";
 import ProjectGuardrails from "@/components/guardrails/ProjectGuardrails";
 import ProjectRoi from "@/components/roi/ProjectRoi";
 import ProjectPulse from "@/components/pulse/ProjectPulse";
@@ -73,7 +74,9 @@ export default function ProjectShell({ id, path }: { id: string; path: string[] 
 
   return (
     <ProjectScope project={project}>
-      <Shell route={parseRoute(path)} />
+      <ActivityDrawerProvider>
+        <Shell route={parseRoute(path)} />
+      </ActivityDrawerProvider>
     </ProjectScope>
   );
 }

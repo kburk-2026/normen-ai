@@ -13,6 +13,13 @@ export type ShippedEntry = {
 
 export const SHIPPED: ShippedEntry[] = [
   {
+    date: "2026-12-03",
+    kind: "Milestone",
+    label: "P0-3",
+    title: "Activity details",
+    body: "Click any activity to open its details: an owner, a due date, notes, links to the files where the work lives, and comments. Owners show on Board cards, due dates show on the Timeline and turn to overdue when they pass, and changes to owner or due date go in the changelog. In a shared workspace, the owner is picked from the workspace's members and comments carry the commenter's email.",
+  },
+  {
     date: "2026-12-02",
     kind: "Milestone",
     label: "P0-2",

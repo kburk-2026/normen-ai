@@ -337,6 +337,21 @@ Karen's approval of a one-line plan before coding.
   overdue when past), five evidence items with status and link; new Adopt
   projects start with one on the Develop overview. The Field Guide still
   shows Build wording until P1-10.
+- **P0-3 done (activity detail drawer).** Karen approved the mockup
+  2026-12-03. `project.details` (optional, by activity ID): owner, due
+  date, notes, links, comments; empty entries are dropped, so older saves
+  need no repair and shared workspaces need no database change. Logic in
+  `src/state/details.ts`; UI in `src/components/workbench/ActivityDrawer.tsx`
+  (`ActivityDrawerProvider` in ProjectShell, `ActivityTitle` buttons in the
+  checklist and Board, `ActivityMeta` under titles). Owner is a member
+  pick list in a shared workspace and a typed name in this browser.
+  Owner and due date save when the field is left and write one changelog
+  line each; notes and comments are not logged. Comments carry the
+  commenter's email in a shared workspace ("" in this browser); people
+  delete only their own. Links must be http or https; Normen stores no
+  files. Due dates appear on the Timeline as their own "Activities due"
+  lane and in the dated list (source "Activity", which opens the drawer).
+  Markdown export includes everything; the print view leaves out comments.
 
 ## Adding a demo page
 

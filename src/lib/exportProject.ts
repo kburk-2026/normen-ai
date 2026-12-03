@@ -29,7 +29,7 @@ import {
   type Block,
 } from "@/content/blocks";
 import { openCriteria, overrideFor, phaseState } from "@/state/project";
-import { formatDate } from "./format";
+import { formatDate, localDay } from "./format";
 import { hostOf } from "./media";
 import { cautiousInputs, hoursText, isReady, money, paybackText, roiResult, workingLines } from "./roi";
 import type { RoiModel } from "@/content/roi";
@@ -248,8 +248,17 @@ function pulseToMarkdown(project: Project): string[] {
 function checklistToMarkdown(project: Project, phaseId: PhaseId): string[] {
   const { activities: ACTIVITIES, checkpoints: CHECKPOINTS } = lifecycleFor(project.track);
   const out: string[] = [];
-  for (const a of ACTIVITIES.filter((x) => x.phase === phaseId))
+  for (const a of ACTIVITIES.filter((x) => x.phase === phaseId)) {
     out.push(`- ${BOX[project.activities[a.id] ?? "todo"]} ${a.id} ${a.title}`);
+    const d = project.details?.[a.id];
+    if (!d) continue;
+    const facts = [d.owner && `Owner: ${d.owner}`, d.due && `Due: ${formatDate(d.due)}`].filter(Boolean);
+    if (facts.length) out.push(`  - ${facts.join(" · ")}`);
+    if (d.notes?.trim()) out.push(`  - Notes: ${d.notes.trim().replace(/\s*\n\s*/g, " / ")}`);
+    for (const l of d.links ?? []) out.push(`  - Link: [${l.label.replace(/[[\]]/g, "")}](<${l.url}>)`);
+    for (const c of d.comments ?? [])
+      out.push(`  - Comment (${c.by || "this browser"}, ${c.at ? formatDate(localDay(c.at)) : "undated"}): ${c.text.replace(/\s*\n\s*/g, " / ")}`);
+  }
 
   out.push("", "**Checkpoint**", "");
   for (const c of CHECKPOINTS.filter((x) => x.phase === phaseId)) out.push(`- ${project.checks[c.id] ? "[x]" : "[ ]"} ${c.text}`);

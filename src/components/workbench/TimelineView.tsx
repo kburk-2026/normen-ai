@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PHASES, type PhaseId } from "@/content/phases";
 import { formatDate, today } from "@/lib/format";
 import { useProject } from "@/state/ProjectProvider";
+import { useActivityDrawer } from "./ActivityDrawer";
 import { daysBetween, phaseSpans, timelineEvents, type PhaseSpan, type TimelineEvent } from "@/state/timeline";
 
 const phaseName = (id: PhaseId) => PHASES.find((p) => p.id === id)!.name;
@@ -20,6 +21,7 @@ function nextMonth(d: string) {
 /** A project's phases over time, its dated milestones and decisions, and a target date per phase. */
 export default function TimelineView() {
   const { project, setPhaseTarget } = useProject();
+  const openActivity = useActivityDrawer();
   const now = today();
   const spans = phaseSpans(project, now);
   const events = timelineEvents(project, now);
@@ -39,7 +41,11 @@ export default function TimelineView() {
   const W = 680, L = 112, R = 12, rowH = 28, top = 30;
   const x = (d: string) => L + ((W - L - R) * daysBetween(first, d)) / span;
   const laneY = top + spans.length * rowH + 14;
-  const H = laneY + 34;
+  // Activity due dates get a lane of their own, under the milestones, when there are any.
+  const hasDue = events.some((e) => e.from === "Activity");
+  const dueY = laneY + 30;
+  const H = (hasDue ? dueY : laneY) + 34;
+  const laneOf = (e: TimelineEvent) => (e.from === "Activity" ? dueY : laneY);
 
   const passedCount = spans.filter((s) => s.state === "passed").length;
   const current = spans.find((s) => s.state === "current");
@@ -102,11 +108,16 @@ export default function TimelineView() {
             <text x={8} y={laneY + 14} fontSize="12" fill="var(--color-ink)">
               Milestones
             </text>
+            {hasDue && (
+              <text x={8} y={dueY + 14} fontSize="12" fill="var(--color-ink)">
+                Activities due
+              </text>
+            )}
             {events.map((e, i) => (
               <circle
                 key={`${e.date}-${i}`}
                 cx={x(e.date)}
-                cy={laneY + 10}
+                cy={laneOf(e) + 10}
                 r={active === i ? 7 : 5}
                 fill={e.overdue ? "var(--color-orange)" : e.done === false ? "var(--color-surface)" : "var(--color-steel-soft)"}
                 stroke={e.overdue ? "var(--color-orange)" : "var(--color-steel-soft)"}
@@ -118,7 +129,7 @@ export default function TimelineView() {
               <rect
                 key={`hit-${e.date}-${i}`}
                 x={x(e.date) - 9}
-                y={laneY - 2}
+                y={laneOf(e) - 2}
                 width={18}
                 height={24}
                 fill="transparent"
@@ -195,7 +206,7 @@ export default function TimelineView() {
           </h2>
           {events.length === 0 ? (
             <p className="mt-2 text-sm text-faint">
-              None yet. Dated items from Timeline, Decision Log and Approval Tracker blocks appear here.
+              None yet. Dated items from Timeline, Decision Log, Approval Tracker and Vendor blocks, and activity due dates, appear here.
             </p>
           ) : (
             <ol className="mt-2 text-sm">
@@ -203,14 +214,27 @@ export default function TimelineView() {
                 <li key={`${e.date}-${i}`} className="flex flex-wrap gap-x-3 border-t border-line py-1.5 first:border-t-0">
                   <span className="w-24 shrink-0 font-mono text-xs text-muted">{formatDate(e.date)}</span>
                   <span className="min-w-[12rem] flex-1">{e.text}</span>
-                  <Link
-                    href={`/workbench/${project.id}/${e.phase}/${e.sectionId}`}
-                    className={`text-xs hover:text-orange ${e.overdue ? "text-orange-soft" : "text-faint"}`}
-                  >
-                    {e.overdue ? "Overdue · " : ""}
-                    {e.from}
-                    <span className="sr-only">, in {phaseName(e.phase)}, {e.sectionTitle}</span>
-                  </Link>
+                  {e.activityId ? (
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={() => openActivity(e.activityId!)}
+                      className={`text-xs hover:text-orange ${e.overdue ? "text-orange-soft" : "text-faint"}`}
+                    >
+                      {e.overdue ? "Overdue · " : ""}
+                      {e.from}
+                      <span className="sr-only">, open {e.activityId} in {phaseName(e.phase)}</span>
+                    </button>
+                  ) : (
+                    <Link
+                      href={`/workbench/${project.id}/${e.phase}/${e.sectionId}`}
+                      className={`text-xs hover:text-orange ${e.overdue ? "text-orange-soft" : "text-faint"}`}
+                    >
+                      {e.overdue ? "Overdue · " : ""}
+                      {e.from}
+                      <span className="sr-only">, in {phaseName(e.phase)}, {e.sectionTitle}</span>
+                    </Link>
+                  )}
                 </li>
               ))}
             </ol>
@@ -222,7 +246,8 @@ export default function TimelineView() {
 }
 
 function eventLine(e: TimelineEvent) {
-  return `${formatDate(e.date)} · ${e.text} · from the ${e.from} in ${phaseName(e.phase)}, ${e.sectionTitle}${e.overdue ? " · overdue" : ""}`;
+  const where = e.from === "Activity" ? `an activity in ${phaseName(e.phase)}` : `the ${e.from} in ${phaseName(e.phase)}, ${e.sectionTitle}`;
+  return `${formatDate(e.date)} · ${e.text} · from ${where}${e.overdue ? " · overdue" : ""}`;
 }
 
 function Key({ swatch, children }: { swatch: React.ReactNode; children: React.ReactNode }) {

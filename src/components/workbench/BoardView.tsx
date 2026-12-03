@@ -8,13 +8,16 @@ import type { ActivityStatus } from "@/content/demo";
 import { useProject } from "@/state/ProjectProvider";
 import { phaseState } from "@/state/project";
 import StatusButton, { STATUS } from "./StatusButton";
+import { ActivityTitle, isOverdue } from "./ActivityDrawer";
+import { ownerInitials } from "@/state/details";
+import { formatDate } from "@/lib/format";
 
 type Filter = PhaseId | "open";
 const COLUMNS: ActivityStatus[] = ["todo", "doing", "done"];
 
 /** Same data as the list: columns are status, chips pick the phase. */
 export default function BoardView() {
-  const { project, statusOf } = useProject();
+  const { project, statusOf, detailOf } = useProject();
   const { activities: ACTIVITIES } = lifecycleFor(project.track);
   const current = PHASES.find((p) => phaseState(project, p.id) === "current");
   const [filter, setFilter] = useState<Filter>(current?.id ?? "open");
@@ -51,17 +54,33 @@ export default function BoardView() {
               <ul className="space-y-2">
                 {cards.map((a) => {
                   const phase = PHASES.find((p) => p.id === a.phase)!;
+                  const d = detailOf(a.id);
+                  const overdue = isOverdue(d.due, col === "done");
                   return (
                     <li key={a.id} className="flex items-start gap-2 rounded-xl bg-canvas p-3">
                       <StatusButton activity={a} locked={phaseState(project, a.phase) === "locked"} size={18} />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium">{a.title}</p>
+                      <div className="min-w-0 flex-1">
+                        <ActivityTitle id={a.id} title={a.title} className="text-sm" />
                         <p className="mt-2 flex flex-wrap items-center gap-1.5">
                           <span className="font-mono text-[11px] text-faint">{a.id}</span>
                           <span className="text-[11px] text-faint">· {phase.name}</span>
                           <span className={`rounded-full px-2 py-0.5 text-[11px] ${STAGES[a.stage].tag}`}>
                             {STAGES[a.stage].label}
                           </span>
+                          {d.due && (
+                            <span className={`text-[11px] ${overdue ? "text-tan-soft" : "text-faint"}`}>
+                              {overdue ? "Overdue, was due" : "Due"} {formatDate(d.due)}
+                            </span>
+                          )}
+                          {d.owner && (
+                            <span
+                              className="ml-auto grid size-6 place-items-center rounded-full bg-steel-bg text-[10px] font-medium text-steel-soft"
+                              title={`Owner: ${d.owner}`}
+                            >
+                              <span aria-hidden>{ownerInitials(d.owner)}</span>
+                              <span className="sr-only">Owner: {d.owner}</span>
+                            </span>
+                          )}
                         </p>
                       </div>
                     </li>

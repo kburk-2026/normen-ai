@@ -58,7 +58,8 @@ src/
     scorecard.ts        Scorecard rules: measures, status from the latest reading, repair of saved data
     pulse.ts            Pulse rules: weeks, alert lines, incidents, repair of saved data
     guardrails.ts       Risk tier from the five answers, required guardrails per tier, statuses
-    timeline.ts         Phase spans from pass dates and targets; dated milestones from blocks
+    timeline.ts         Phase spans from pass dates and targets; dated milestones from blocks and activity due dates
+    details.ts          Activity details: owner, due date, notes, links and comments, and repair of saved details
     ProjectProvider.tsx WorkspaceProvider (every project, saved to localStorage)
                         and ProjectScope (binds the Workbench to one project)
   lib/          Helpers: Markdown export, date formatting, media address rules, ROI arithmetic
@@ -69,6 +70,8 @@ src/
 **Content is data, not markup.** Every phase, activity and criterion lives once in `src/content/`. The Workbench list, the board, the Field Guide, the Markdown export and the print view all read the same arrays, so a wording change shows up everywhere.
 
 **Projects and routes.** `/workbench` lists every project. A project lives at `/workbench/<id>`, with `/board` for the board view and `/<phase>/<section>` for a section page. Every phase has two fixed sections (Overview and Checklist) and any number of the user's own.
+
+**Activity details.** Clicking an activity opens a drawer (`ActivityDrawer.tsx`) for its owner, due date, notes, links and comments, kept in `project.details` by activity ID. Owners show on Board cards and due dates on the Timeline. Normen stores links, not files.
 
 **Sections hold blocks.** Every section except the Checklist holds a list of blocks. A block is plain data (`{ id, type, ... }`); `BlockContent` draws each type as an editor or as the finished page, and the Markdown and print exports read the same data. Saved blocks are repaired on load: unknown types are dropped and missing fields filled in.
 

@@ -10,6 +10,7 @@ import { normalizePulse } from "./pulse";
 import { normalizeGuardrailPlan } from "./guardrails";
 import { normalizeRoi } from "@/lib/roi";
 import { normalizeTargets } from "./timeline";
+import { normalizeDetails } from "./details";
 
 export type PhaseState = "passed" | "current" | "locked";
 
@@ -150,6 +151,7 @@ export function normalizeProject(saved: Partial<Project>): Project {
         : (saved.createdAt ?? base?.createdAt ?? new Date().toISOString()),
     updatedAt: fromOldSeed(saved.updatedAt) ?? base?.updatedAt ?? new Date().toISOString(),
     activities: saved.activities ?? {},
+    ...((d) => (d ? { details: d } : {}))(normalizeDetails(saved.details)),
     checks: saved.checks ?? {},
     passed: saved.passed ?? [],
     // The original demo save had no pass dates: keep the seeded ones for phases it had passed.

@@ -11,6 +11,21 @@ export type { Block };
 
 export type ActivityStatus = "todo" | "doing" | "done";
 
+/** A link to a file or page kept elsewhere (SharePoint, Drive, Box). Normen stores no files. */
+export type ActivityLink = { id: string; label: string; url: string };
+/** `by` is the commenter's email in a shared workspace, or "" in this browser. `at` is an ISO timestamp. */
+export type ActivityComment = { id: string; by: string; at: string; text: string };
+/** Who owns an activity, when it is due, and the notes, links and comments on it. Every field is optional. */
+export type ActivityDetail = {
+  /** A workspace member's email in a shared workspace, or a typed name in this browser. */
+  owner?: string;
+  /** YYYY-MM-DD. */
+  due?: string;
+  notes?: string;
+  links?: ActivityLink[];
+  comments?: ActivityComment[];
+};
+
 export const PROJECT_STATUSES = ["Draft", "In Progress", "In Review", "Complete"] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
@@ -74,6 +89,8 @@ export type Project = {
   updatedAt: string;
   /** Status by activity ID; anything missing is "todo". */
   activities: Record<string, ActivityStatus>;
+  /** Owner, due date, notes, links and comments by activity ID. Missing means none. */
+  details?: Record<string, ActivityDetail>;
   /** Checkpoint criteria that are met, by criterion ID. */
   checks: Record<string, boolean>;
   /** Phases whose checkpoint has been passed, normally or by override. */
