@@ -352,6 +352,18 @@ Karen's approval of a one-line plan before coding.
   files. Due dates appear on the Timeline as their own "Activities due"
   lane and in the dated list (source "Activity", which opens the drawer).
   Markdown export includes everything; the print view leaves out comments.
+- **P0-4 done (higher-ed guardrail pack).** Karen approved the plan and
+  mockup 2026-12-04 (`plan/p0-4-higher-ed-pack.md`). Six guardrails,
+  `HIGHER_ED_GUARDRAILS` in `src/content/lifecycle.ts` (HE-101 academic
+  integrity, HE-102 faculty governance, HE-201 FERPA, HE-202 vendor data
+  agreement, HE-203 copyright and IP, HE-401 accessibility WCAG 2.1 AA),
+  new categories Academic and Accessibility. Tier rules in
+  `HIGHER_ED_TIER_ADDS` (riskTier.ts): HE-101 and HE-401 from Low, the
+  rest from Medium. `project.guardrails.higherEd` is true for new
+  projects; missing means off (older projects, both demos). Views read
+  `guardrailsFor(track, higherEd)` and `requiredFor(tier, higherEd)`.
+  Switching on or off is logged and keeps statuses. No legal deadlines in
+  the wording; it points to counsel and the registrar.
 
 ## Adding a demo page
 

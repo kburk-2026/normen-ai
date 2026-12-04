@@ -2,7 +2,7 @@ import { IconBook } from "@tabler/icons-react";
 import SourceTag from "@/components/SourceTag";
 import TierRules from "@/components/guardrails/TierRules";
 import { PHASES, STAGES, type StageId } from "@/content/phases";
-import { ACTIVITIES, CHECKPOINTS, GUARDRAILS, GUARDRAIL_LABELS, SCORECARD } from "@/content/lifecycle";
+import { ACTIVITIES, CHECKPOINTS, GUARDRAILS, GUARDRAIL_LABELS, HIGHER_ED_GUARDRAILS, SCORECARD } from "@/content/lifecycle";
 
 export const metadata = { title: "Field Guide · Normen AI" };
 
@@ -122,10 +122,11 @@ export default function Page() {
 
             <H3>Guardrails</H3>
             <ul className="mt-2 space-y-3">
-              {GUARDRAILS.filter((g) => g.phase === phase.id).map((g) => (
+              {[...GUARDRAILS, ...HIGHER_ED_GUARDRAILS].filter((g) => g.phase === phase.id).map((g) => (
                 <li key={g.id}>
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                     {g.title} <span className="text-xs font-normal text-faint">{GUARDRAIL_LABELS[g.category]}</span>{" "}
+                    {g.id.startsWith("HE-") && <span className="text-xs font-normal text-orange-soft">Higher-ed pack</span>}{" "}
                     <SourceTag source={g.source} />
                   </p>
                   <p className="mt-0.5 text-sm text-muted">{g.detail}</p>

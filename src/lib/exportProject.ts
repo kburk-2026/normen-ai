@@ -1,5 +1,5 @@
 import { PHASES, type PhaseId } from "@/content/phases";
-import { ACTIVITIES, lifecycleFor } from "@/content/lifecycle";
+import { ACTIVITIES, guardrailsFor, isHigherEd, lifecycleFor } from "@/content/lifecycle";
 import type { ActivityStatus, FitResult, Project } from "@/content/demo";
 import { FIT_BANDS } from "@/content/fitCheck";
 import { logByDay } from "@/state/log";
@@ -184,21 +184,23 @@ function roiToMarkdown(heading: string, model: RoiModel): string[] {
 
 /** Guardrails: the risk tier, what set it, and every guardrail's status. */
 function guardrailsToMarkdown(project: Project): string[] {
-  const { guardrails: GUARDRAILS } = lifecycleFor(project.track);
   const plan = project.guardrails;
+  const GUARDRAILS = guardrailsFor(project.track, plan.higherEd);
   const c = coverage(plan);
-  const required = new Set(c.tier ? requiredFor(c.tier) : []);
+  const required = new Set(c.tier ? requiredFor(c.tier, plan.higherEd) : []);
   const out = ["", "## Guardrails", ""];
   out.push(
     c.tier
       ? `Risk tier: ${c.tier}, ${lowerFirst(tierExplanation(plan))}. ${c.inPlace} of ${c.required} required guardrails in place.`
       : `Risk tier not set (${c.answered} of 5 questions answered).`,
     "",
+    plan.higherEd ? "Higher-ed pack: on (marked HE)." : "Higher-ed pack: off.",
+    "",
     ...table([
       ["Phase", "Guardrail", "Required", "Status", "Why not needed"],
       ...GUARDRAILS.map((g) => {
         const st = stateOf(plan, g.id);
-        return [phaseLabelOf(g.phase), g.title, required.has(g.id) ? "Yes" : "", st.status, st.status === "Not needed" ? st.reason : ""];
+        return [phaseLabelOf(g.phase), isHigherEd(g.id) ? `${g.title} (HE)` : g.title, required.has(g.id) ? "Yes" : "", st.status, st.status === "Not needed" ? st.reason : ""];
       }),
     ]),
   );

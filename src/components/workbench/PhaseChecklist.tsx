@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { IconAlertTriangle, IconLock, IconLockOpen, IconShieldCheck } from "@tabler/icons-react";
 import { PHASES, STAGES, type PhaseId } from "@/content/phases";
-import { GUARDRAIL_LABELS, lifecycleFor } from "@/content/lifecycle";
+import { GUARDRAIL_LABELS, guardrailsFor, isHigherEd, lifecycleFor } from "@/content/lifecycle";
 import { useProject } from "@/state/ProjectProvider";
 import { phaseState, type PhaseState } from "@/state/project";
 import { requiredFor, stateOf, tierOf } from "@/state/guardrails";
-import { GUARD_STATUS_PILL } from "@/components/guardrails/ProjectGuardrails";
+import { GUARD_STATUS_PILL, HigherEdTag } from "@/components/guardrails/ProjectGuardrails";
 import CheckpointPanel from "./CheckpointPanel";
 import StatusButton from "./StatusButton";
 import { ActivityMeta, ActivityTitle } from "./ActivityDrawer";
@@ -23,13 +23,14 @@ export default function PhaseChecklist({
   onPassed: (p: PhaseId) => void;
 }) {
   const { project } = useProject();
-  const { activities: ACTIVITIES, guardrails: GUARDRAILS } = lifecycleFor(project.track);
+  const { activities: ACTIVITIES } = lifecycleFor(project.track);
+  const GUARDRAILS = guardrailsFor(project.track, project.guardrails.higherEd);
   const phase = PHASES.find((p) => p.id === id)!;
   const state = phaseState(project, id);
   const acts = ACTIVITIES.filter((a) => a.phase === id);
   const guards = GUARDRAILS.filter((g) => g.phase === id);
   const tier = tierOf(project.guardrails);
-  const required = new Set(tier ? requiredFor(tier) : []);
+  const required = new Set(tier ? requiredFor(tier, project.guardrails.higherEd) : []);
 
   return (
     <>
@@ -64,6 +65,7 @@ export default function PhaseChecklist({
                     {GUARDRAIL_LABELS[g.category]}
                   </span>
                   {g.title}
+                  {isHigherEd(g.id) && <HigherEdTag small />}
                   <span className="mt-1 flex flex-wrap gap-1.5">
                     {required.has(g.id) && <span className="rounded-full bg-orange-bg px-2 py-0.5 text-[11px] text-orange-soft">Required</span>}
                     <span className={`rounded-full px-2 py-0.5 text-[11px] ${GUARD_STATUS_PILL[st]}`}>{st}</span>

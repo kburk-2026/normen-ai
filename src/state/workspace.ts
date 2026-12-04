@@ -91,7 +91,8 @@ export function createProject(name: string, blurb: string, fromDemo: boolean, tr
         fitCheck: undefined,
         scorecard: emptyScorecard(),
         pulse: emptyPulse(),
-        guardrails: emptyGuardrailPlan(),
+        // The higher-ed pack is on for every new project; it can be switched off on the Guardrails page.
+        guardrails: { ...emptyGuardrailPlan(), higherEd: true },
         roi: emptyRoi(),
         targets: {},
       };

@@ -413,6 +413,8 @@ type ProjectValue = {
   setTierAnswer: (questionId: string, answer: number) => void;
   setGuardrailStatus: (id: string, status: GuardrailStatus) => void;
   setGuardrailReason: (id: string, reason: string) => void;
+  /** Switch the higher-ed guardrail pack on or off. Logged. */
+  setHigherEd: (on: boolean) => void;
   /** Replace the project's ROI model. Edits write one changelog line a day. */
   setRoi: (roi: RoiModel) => void;
   /** Set or clear ("") a target end date for a phase not yet passed. */
@@ -536,6 +538,7 @@ export function ProjectScope({ project, children }: { project: Project; children
       setTierAnswer: (questionId, answer) => update((p) => G.setAnswer(p, questionId, answer, today())),
       setGuardrailStatus: (id, status) => update((p) => G.setGuardrailStatus(p, id, status)),
       setGuardrailReason: (id, reason) => update((p) => G.setGuardrailReason(p, id, reason, today())),
+      setHigherEd: (on) => update((p) => G.setHigherEd(p, on)),
       setRoi: (roi) => update((p) => addLog({ ...p, roi }, "ROI model edited", `roi:${today()}`)),
       setPhaseTarget: (phase, date) => update((p) => T.setPhaseTarget(p, phase, date)),
     }),

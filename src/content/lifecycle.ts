@@ -24,7 +24,9 @@ export type GuardrailCategory =
   | "human-review"
   | "security"
   | "transparency"
-  | "compliance";
+  | "compliance"
+  | "academic"
+  | "accessibility";
 
 export const GUARDRAIL_LABELS: Record<GuardrailCategory, string> = {
   privacy: "Privacy",
@@ -33,6 +35,8 @@ export const GUARDRAIL_LABELS: Record<GuardrailCategory, string> = {
   security: "Security",
   transparency: "Transparency",
   compliance: "Compliance",
+  academic: "Academic",
+  accessibility: "Accessibility",
 };
 
 export type Guardrail = {
@@ -196,6 +200,22 @@ const ADOPT_SCORECARD: Record<string, Pick<ScorecardItem, "metric" | "measure" |
   "S-401": { metric: "Pilot output quality", measure: "Reviewed sample of real outputs", exampleTarget: "Within 5 points of the trial" },
 };
 
+/**
+ * The higher-ed pack: guardrails a provost, registrar or counsel asks about
+ * first. On for every new project; a project can switch it off. Not legal
+ * advice: each one points to counsel or the registrar.
+ */
+export const HIGHER_ED_GUARDRAILS: Guardrail[] = [
+  { id: "HE-101", phase: "conceive", category: "academic", source: "claude", title: "Academic integrity", detail: "Check the use against the academic integrity policy: how students may use it, how use is disclosed, and how suspected misuse is handled." },
+  { id: "HE-102", phase: "conceive", category: "compliance", source: "claude", title: "Faculty governance sign-off", detail: "Find which body (faculty senate, curriculum or academic policy committee) must review uses that touch teaching, grading or academic policy, and record its sign-off." },
+  { id: "HE-201", phase: "plan", category: "privacy", source: "claude", title: "FERPA and student data", detail: "List any student education records it uses. Confirm with the registrar and counsel which FERPA exception covers the use, and that the data goes no further." },
+  { id: "HE-202", phase: "plan", category: "compliance", source: "claude", title: "Vendor data agreement", detail: "If a vendor touches institution data: a signed agreement on use of student data, no training on it without consent, breach notice, and return or deletion at the end." },
+  { id: "HE-203", phase: "plan", category: "compliance", source: "claude", title: "Copyright and IP of AI output", detail: "Decide who owns what it produces, check that course materials and other inputs may be used this way, and follow the institution's IP policy for faculty and student work." },
+  { id: "HE-401", phase: "qualify", category: "accessibility", source: "claude", title: "Accessibility (WCAG 2.1 AA)", detail: "Test that the tool and what it produces meet WCAG 2.1 AA, including screen readers and keyboard use. Confirm current ADA Title II deadlines with counsel." },
+];
+
+export const isHigherEd = (id: string) => id.startsWith("HE-");
+
 const ADOPT_GUARDRAILS: Record<string, Pick<Guardrail, "title" | "detail">> = {
   "G-302": { title: "Keep a trial log", detail: "Record the tool and version, settings, examples used and results, so the trial can be repeated." },
 };
@@ -214,6 +234,18 @@ const ADOPT: Lifecycle = {
   scorecard: SCORECARD.map((s) => ({ ...s, ...ADOPT_SCORECARD[s.id] })),
   guardrails: GUARDRAILS.map((g) => ({ ...g, ...ADOPT_GUARDRAILS[g.id] })),
 };
+
+/**
+ * A project's guardrails: its track's list plus, when the pack is on, the
+ * higher-ed pack, in phase order (the pack after the base list in each phase).
+ */
+export function guardrailsFor(track: Track | undefined, higherEd: boolean | undefined): Guardrail[] {
+  const base = lifecycleFor(track).guardrails;
+  if (!higherEd) return base;
+  return PHASE_ORDER.flatMap((ph) => [...base.filter((g) => g.phase === ph), ...HIGHER_ED_GUARDRAILS.filter((g) => g.phase === ph)]);
+}
+
+const PHASE_ORDER: PhaseId[] = ["conceive", "plan", "develop", "qualify", "launch", "deliver", "retire"];
 
 /** The activities, checkpoints, measures and guardrails, worded for a project's track. */
 export function lifecycleFor(track: Track | undefined): Lifecycle {

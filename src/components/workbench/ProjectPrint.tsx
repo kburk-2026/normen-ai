@@ -2,7 +2,7 @@
 
 import { PHASES } from "@/content/phases";
 import type { ActivityDetail } from "@/content/demo";
-import { lifecycleFor } from "@/content/lifecycle";
+import { guardrailsFor, isHigherEd, lifecycleFor } from "@/content/lifecycle";
 import { useProject } from "@/state/ProjectProvider";
 import { openCriteria, overrideFor } from "@/state/project";
 import { fitCheckLine, phaseLabel } from "@/lib/exportProject";
@@ -419,10 +419,10 @@ function PrintPulse() {
 /** Guardrails in print: the tier and one row per guardrail. */
 function PrintGuardrails() {
   const { project } = useProject();
-  const { guardrails: GUARDRAILS } = lifecycleFor(project.track);
   const plan = project.guardrails;
+  const GUARDRAILS = guardrailsFor(project.track, plan.higherEd);
   const c = coverage(plan);
-  const required = new Set(c.tier ? requiredFor(c.tier) : []);
+  const required = new Set(c.tier ? requiredFor(c.tier, plan.higherEd) : []);
   return (
     <section className="mt-6 break-inside-avoid">
       <h2 className="break-after-avoid border-b border-neutral-300 pb-1 font-display text-base font-medium">Guardrails</h2>
@@ -430,6 +430,7 @@ function PrintGuardrails() {
         {c.tier
           ? `Risk tier ${c.tier}, ${lowerFirst(tierExplanation(plan))}. ${c.inPlace} of ${c.required} required in place.`
           : `Risk tier not set (${c.answered} of 5 questions answered).`}
+        {plan.higherEd ? " Higher-ed pack on (marked HE)." : " Higher-ed pack off."}
       </p>
       <div className="mt-1">
         <PrintTable
@@ -439,7 +440,7 @@ function PrintGuardrails() {
               const st = stateOf(plan, g.id);
               return [
                 PHASES.find((p) => p.id === g.phase)?.name ?? g.phase,
-                g.title,
+                isHigherEd(g.id) ? `${g.title} (HE)` : g.title,
                 required.has(g.id) ? "Yes" : "",
                 st.status + (st.status === "Not needed" && st.reason ? `: ${st.reason}` : ""),
               ];

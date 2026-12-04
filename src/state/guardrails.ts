@@ -1,7 +1,8 @@
-import { GUARDRAILS, lifecycleFor, type Track } from "@/content/lifecycle";
+import { GUARDRAILS, HIGHER_ED_GUARDRAILS, guardrailsFor, type Track } from "@/content/lifecycle";
 import type { Project } from "@/content/demo";
 import {
   GUARDRAIL_STATUSES,
+  HIGHER_ED_TIER_ADDS,
   TIERS,
   TIER_ADDS,
   TIER_QUESTIONS,
@@ -38,13 +39,15 @@ export function tierExplanation(plan: GuardrailPlan): string {
   return tier === "Low" ? "Every answer points to Low" : `Set by: ${tierReasons(plan).join("; ")}`;
 }
 
-export const requiredFor = (tier: Tier): string[] => TIERS.slice(0, TIERS.indexOf(tier) + 1).flatMap((t) => TIER_ADDS[t]);
+/** The guardrails a tier requires: its own and every lower tier's, plus the higher-ed pack's when it is on. */
+export const requiredFor = (tier: Tier, higherEd = false): string[] =>
+  TIERS.slice(0, TIERS.indexOf(tier) + 1).flatMap((t) => [...TIER_ADDS[t], ...(higherEd ? HIGHER_ED_TIER_ADDS[t] : [])]);
 
 export const stateOf = (plan: GuardrailPlan, id: string): GuardrailState => plan.statuses[id] ?? { status: "To do", reason: "" };
 
 export function coverage(plan: GuardrailPlan) {
   const tier = tierOf(plan);
-  const required = tier ? requiredFor(tier) : [];
+  const required = tier ? requiredFor(tier, plan.higherEd) : [];
   return {
     tier,
     required: required.length,
@@ -53,7 +56,7 @@ export function coverage(plan: GuardrailPlan) {
   };
 }
 
-const titleOf = (id: string, track?: Track) => lifecycleFor(track).guardrails.find((g) => g.id === id)?.title ?? id;
+const titleOf = (id: string, track?: Track) => guardrailsFor(track, true).find((g) => g.id === id)?.title ?? id;
 const withPlan = (p: Project, plan: GuardrailPlan): Project => ({ ...p, guardrails: plan });
 
 export function setAnswer(p: Project, questionId: string, answer: number, today: string): Project {
@@ -80,6 +83,15 @@ export function setGuardrailReason(p: Project, id: string, reason: string, today
   return addLog(withPlan(p, plan), `Guardrail reason edited: ${titleOf(id, p.track)}`, `guard-reason:${id}:${today}`);
 }
 
+/** Switch the higher-ed pack on or off. Statuses are kept either way, so switching back restores them. */
+export function setHigherEd(p: Project, on: boolean): Project {
+  if (!!p.guardrails.higherEd === on) return p;
+  const plan = { ...p.guardrails };
+  if (on) plan.higherEd = true;
+  else delete plan.higherEd;
+  return addLog(withPlan(p, plan), on ? "Higher-ed guardrail pack switched on" : "Higher-ed guardrail pack switched off");
+}
+
 /** Repair a saved plan: unknown questions, answers and guardrails are dropped. */
 export function normalizeGuardrailPlan(raw: unknown): GuardrailPlan {
   if (!raw || typeof raw !== "object") return emptyGuardrailPlan();
@@ -90,11 +102,11 @@ export function normalizeGuardrailPlan(raw: unknown): GuardrailPlan {
     if (typeof a === "number" && Number.isInteger(a) && a >= 0 && a < q.answers.length) answers[q.id] = a;
   }
   const statuses: Record<string, GuardrailState> = {};
-  for (const g of GUARDRAILS) {
+  for (const g of [...GUARDRAILS, ...HIGHER_ED_GUARDRAILS]) {
     const s = (r.statuses ?? {})[g.id] as Partial<GuardrailState> | undefined;
     if (s && GUARDRAIL_STATUSES.includes(s.status as GuardrailStatus)) {
       statuses[g.id] = { status: s.status as GuardrailStatus, reason: typeof s.reason === "string" ? s.reason : "" };
     }
   }
-  return { answers, statuses };
+  return { answers, statuses, ...(r.higherEd === true ? { higherEd: true } : {}) };
 }

@@ -64,6 +64,13 @@ export const TIER_ADDS: Record<Tier, string[]> = {
   High: ["G-301", "G-401", "G-601"],
 };
 
+/** What the higher-ed pack adds at each tier, when a project has it on. */
+export const HIGHER_ED_TIER_ADDS: Record<Tier, string[]> = {
+  Low: ["HE-101", "HE-401"],
+  Medium: ["HE-102", "HE-201", "HE-202", "HE-203"],
+  High: [],
+};
+
 export const GUARDRAIL_STATUSES = ["To do", "In progress", "In place", "Not needed"] as const;
 export type GuardrailStatus = (typeof GUARDRAIL_STATUSES)[number];
 
@@ -73,6 +80,8 @@ export type GuardrailState = { status: GuardrailStatus; /** Why it is not needed
 export type GuardrailPlan = {
   answers: Record<string, number>;
   statuses: Record<string, GuardrailState>;
+  /** The higher-ed pack. True for new projects; missing (off) for projects made before it. */
+  higherEd?: boolean;
 };
 
 export const emptyGuardrailPlan = (): GuardrailPlan => ({ answers: {}, statuses: {} });

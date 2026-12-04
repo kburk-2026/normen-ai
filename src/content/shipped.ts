@@ -13,6 +13,13 @@ export type ShippedEntry = {
 
 export const SHIPPED: ShippedEntry[] = [
   {
+    date: "2026-12-04",
+    kind: "Milestone",
+    label: "P0-4",
+    title: "Higher-ed guardrail pack",
+    body: "New projects now include six guardrails a provost, registrar or counsel asks about first: academic integrity, faculty governance sign-off, FERPA and student data, a vendor data agreement, copyright and IP of AI output, and accessibility to WCAG 2.1 AA. They follow the risk tier rules, show in the checklists and exports, and can be switched off per project from the Guardrails page. Existing projects can switch the pack on there.",
+  },
+  {
     date: "2026-12-03",
     kind: "Milestone",
     label: "P0-3",

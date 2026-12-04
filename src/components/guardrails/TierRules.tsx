@@ -1,13 +1,13 @@
 import SourceTag from "@/components/SourceTag";
-import { GUARDRAILS } from "@/content/lifecycle";
-import { TIERS, TIER_ADDS, TIER_QUESTIONS } from "@/content/riskTier";
-import { TIER_PILL } from "./ProjectGuardrails";
+import { GUARDRAILS, HIGHER_ED_GUARDRAILS } from "@/content/lifecycle";
+import { HIGHER_ED_TIER_ADDS, TIERS, TIER_ADDS, TIER_QUESTIONS } from "@/content/riskTier";
+import { HigherEdTag, TIER_PILL } from "./ProjectGuardrails";
 
 /** How tiering works: the five questions and the guardrails each tier adds. Shared by the Field Guide and the Guardrails page. */
 export default function TierRules({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
   const H = `h${headingLevel}` as "h2" | "h3";
   const Sub = `h${headingLevel + 1}` as "h3" | "h4";
-  const title = (id: string) => GUARDRAILS.find((g) => g.id === id)?.title ?? id;
+  const title = (id: string) => [...GUARDRAILS, ...HIGHER_ED_GUARDRAILS].find((g) => g.id === id)?.title ?? id;
   return (
     <div>
       <H className="flex flex-wrap items-center gap-2 font-display text-xl font-medium">
@@ -28,6 +28,7 @@ export default function TierRules({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
         ))}
       </ol>
       <Sub className="mt-5 text-sm font-medium">What each tier requires</Sub>
+      <p className="mt-1 text-xs text-muted">Items marked Higher ed apply only when a project has the higher-ed pack on.</p>
       <div className="mt-2 grid gap-3 sm:grid-cols-3">
         {TIERS.map((t, i) => (
           <div key={t} className="rounded-xl bg-surface p-4 text-sm">
@@ -38,6 +39,12 @@ export default function TierRules({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
             <ul className="mt-1 space-y-1">
               {TIER_ADDS[t].map((id) => (
                 <li key={id}>{title(id)}</li>
+              ))}
+              {HIGHER_ED_TIER_ADDS[t].map((id) => (
+                <li key={id}>
+                  {title(id)}
+                  <HigherEdTag small />
+                </li>
               ))}
             </ul>
           </div>

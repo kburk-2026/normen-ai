@@ -1,8 +1,8 @@
 "use client";
 
-import { IconChevronRight, IconShieldCheck } from "@tabler/icons-react";
+import { IconChevronRight, IconSchool, IconShieldCheck } from "@tabler/icons-react";
 import { ToolsMenu } from "@/components/projects/ProjectTools";
-import { GUARDRAIL_LABELS, lifecycleFor } from "@/content/lifecycle";
+import { GUARDRAIL_LABELS, guardrailsFor, isHigherEd } from "@/content/lifecycle";
 import { PHASES } from "@/content/phases";
 import { GUARDRAIL_STATUSES, TIER_QUESTIONS, type GuardrailStatus, type Tier } from "@/content/riskTier";
 import { useProject } from "@/state/ProjectProvider";
@@ -22,11 +22,12 @@ export const GUARD_STATUS_PILL: Record<GuardrailStatus, string> = {
 
 /** A project's risk tier questions and the status of every guardrail. */
 export default function ProjectGuardrails() {
-  const { project, setTierAnswer, setGuardrailStatus, setGuardrailReason } = useProject();
-  const { guardrails: GUARDRAILS } = lifecycleFor(project.track);
+  const { project, setTierAnswer, setGuardrailStatus, setGuardrailReason, setHigherEd } = useProject();
   const plan = project.guardrails;
+  const pack = !!plan.higherEd;
+  const GUARDRAILS = guardrailsFor(project.track, pack);
   const c = coverage(plan);
-  const required = new Set(c.tier ? requiredFor(c.tier) : []);
+  const required = new Set(c.tier ? requiredFor(c.tier, pack) : []);
 
   return (
     <article>
@@ -120,14 +121,16 @@ export default function ProjectGuardrails() {
             </p>
           )}
           <p className="mt-3 text-xs text-faint">
-            Low requires {requiredFor("Low").length} guardrails, Medium {requiredFor("Medium").length}, High all{" "}
-            {requiredFor("High").length}.
+            Low requires {requiredFor("Low", pack).length} guardrails, Medium {requiredFor("Medium", pack).length}, High all{" "}
+            {requiredFor("High", pack).length}.
           </p>
           <p className="mt-3 text-xs text-faint">
             The questions and tiers are Claude&apos;s design, not legal advice. Check the tier with your legal or compliance team.
           </p>
         </aside>
       </div>
+
+      <HigherEdPack on={pack} onChange={setHigherEd} />
 
       <h2 className="mt-10 font-display text-xl font-medium">Guardrails by phase</h2>
       <div className="mt-4 space-y-4">
@@ -149,6 +152,7 @@ export default function ProjectGuardrails() {
                         <span className="ml-2 rounded-full bg-steel-bg px-2 py-0.5 text-[11px] font-normal text-steel-soft">
                           {GUARDRAIL_LABELS[g.category]}
                         </span>
+                        {isHigherEd(g.id) && <HigherEdTag />}
                       </p>
                       <p className="text-xs text-muted">{g.detail}</p>
                     </div>
@@ -195,5 +199,51 @@ export default function ProjectGuardrails() {
         ))}
       </div>
     </article>
+  );
+}
+
+/** Marks a guardrail from the higher-ed pack. */
+export function HigherEdTag({ small }: { small?: boolean }) {
+  return (
+    <span
+      className={`ml-1.5 inline-flex items-center gap-1 rounded-full bg-orange-bg px-2 py-0.5 font-normal text-orange-soft ${small ? "text-[10px]" : "text-[11px]"}`}
+    >
+      <IconSchool size={11} aria-hidden /> Higher ed
+    </span>
+  );
+}
+
+/** The higher-ed pack: what it is, and the switch. */
+function HigherEdPack({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <section aria-labelledby="he-pack" aria-live="polite" className="mt-6 rounded-2xl bg-surface p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-2xl">
+          <h2 id="he-pack" className="flex items-center gap-2 font-display text-lg font-medium">
+            <IconSchool size={20} className="text-orange" aria-hidden /> Higher-ed pack
+            <span className={`rounded-full px-2 py-0.5 text-xs font-normal ${on ? "bg-steel-bg text-steel-soft" : "text-faint ring-1 ring-line"}`}>
+              {on ? "On" : "Off"}
+            </span>
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            Six guardrails a provost, registrar or counsel will ask about: academic integrity, faculty governance, FERPA, vendor
+            data agreements, copyright and IP, and accessibility. They follow the same tier rules as the rest.
+          </p>
+          <p className="mt-2 text-xs text-faint">Not legal advice. Check each one with your counsel and registrar.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onChange(!on)}
+          className="rounded-full border border-line px-4 py-1.5 text-sm text-muted hover:text-ink"
+        >
+          {on ? "Switch off for this project" : "Switch on"}
+        </button>
+      </div>
+      {!on && (
+        <p className="mt-3 rounded-lg bg-canvas px-3 py-2 text-sm text-muted">
+          Off for this project. Switching it on or off goes in the changelog, and statuses you set are kept.
+        </p>
+      )}
+    </section>
   );
 }
