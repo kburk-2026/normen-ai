@@ -1,4 +1,3 @@
-import SourceTag from "@/components/SourceTag";
 import { GUARDRAILS, HIGHER_ED_GUARDRAILS } from "@/content/lifecycle";
 import { HIGHER_ED_TIER_ADDS, TIERS, TIER_ADDS, TIER_QUESTIONS } from "@/content/riskTier";
 import { HigherEdTag, TIER_PILL } from "./ProjectGuardrails";
@@ -11,12 +10,12 @@ export default function TierRules({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
   return (
     <div>
       <H className="flex flex-wrap items-center gap-2 font-display text-xl font-medium">
-        Risk tiers <SourceTag source="claude" />
+        Risk tiers
       </H>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
         Five questions set a project&apos;s tier. Each answer points to a tier, and the project takes the highest one, so a
-        single serious answer is enough. The tier decides which guardrails are required; the rest stay recommended. This is
-        Claude&apos;s design, not legal advice.
+        single serious answer is enough. The tier decides which guardrails are required; the rest stay recommended. This is a
+        starting point, not legal advice.
       </p>
       <Sub className="mt-5 text-sm font-medium">The questions</Sub>
       <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm">

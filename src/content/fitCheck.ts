@@ -1,6 +1,6 @@
 /**
  * The Fit Check: ten weighted questions that score whether a problem needs AI.
- * Questions, weights and answer points are Claude's design (see CLAUDE.md).
+ * Questions, weights and answer points are documented in CLAUDE.md.
  * Scoring is transparent: each answer earns a share of its question's weight.
  */
 

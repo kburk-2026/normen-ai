@@ -15,7 +15,7 @@ import type { IconComponent } from "./types";
 
 /**
  * The four AI product development stages. Each lifecycle phase draws on one or
- * more of them. Source: course material on AI product development stages.
+ * more of them.
  */
 export type StageId = "ideation" | "data" | "rnd" | "deployment";
 

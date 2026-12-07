@@ -42,7 +42,7 @@ export const SWOT_LABEL: Record<SwotKey, { name: string; axis: string }> = {
   t: { name: "Threats", axis: "External, hurts" },
 };
 
-// ---- AI blocks (milestone 10). Claude's additions, not from the course material. ----
+// ---- AI blocks (milestone 10). ----
 
 export const RISK_LEVELS = ["Low", "Medium", "High"] as const;
 export type RiskLevel = (typeof RISK_LEVELS)[number];

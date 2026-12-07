@@ -17,6 +17,19 @@ const UPDATED = "2026-11-03T12:00:00.000Z";
 const AT = "2026-10-28T12:00:00.000Z";
 const REPO = "https://github.com/kburk-2026/career-studio";
 
+/**
+ * Seed wording that changed after people had already saved the case study
+ * (P1-10: no model brand names). A saved copy still holding the old text,
+ * unedited, gets the new text.
+ */
+export const CASE_STUDY_REWORDED: [string, string][] = [
+  ["Claude API behind a small adapter", "A commercial AI model API behind a small adapter"],
+  [
+    "Claude Opus for resumes and cover letters; Claude Sonnet for scoring, extraction, answers and coaching. Anthropic API through a provider adapter.",
+    "A larger model for resumes and cover letters; a faster model for scoring, extraction, answers and coaching. A commercial AI model API through a provider adapter.",
+  ],
+];
+
 export const CASE_STUDY_PROJECT: Project = {
   id: CASE_STUDY_ID,
   name: "Career Studio",
@@ -140,7 +153,7 @@ function caseStudySections(): Record<PhaseId, Section[]> {
         rows: [
           dec("r1", "Build after the interview, with no deadline; practice in chat first", "Nothing built in two days would be ready in time."),
           dec("r2", "New repository; code public with a fictional demo; real data only behind sign-in", "Show the work without exposing personal data."),
-          dec("r3", "Claude API behind a small adapter", "So another provider can be plugged in later."),
+          dec("r3", "A commercial AI model API behind a small adapter", "So another provider can be plugged in later."),
           dec("r4", "Free tiers, plus a hard AI spending cap", "Keep it free to run."),
           dec("r5", "Plain HTML and JavaScript, grown from the mockup", "No build step."),
           dec("r6", "Rewrite the old API instead of extending it", "It took a passcode in the address and allowed filter injection."),
@@ -164,7 +177,7 @@ function caseStudySections(): Record<PhaseId, Section[]> {
         fields: {
           name: "Career Studio drafting and coaching",
           version: "",
-          kind: "Claude Opus for resumes and cover letters; Claude Sonnet for scoring, extraction, answers and coaching. Anthropic API through a provider adapter.",
+          kind: "A larger model for resumes and cover letters; a faster model for scoring, extraction, answers and coaching. A commercial AI model API through a provider adapter.",
           owner: "The candidate",
           use: "Draft application materials and interview coaching from confirmed facts.",
           notFor: "Deciding scores. Confirming facts. Changing sent documents. Acting on instructions found in postings.",

@@ -1,7 +1,6 @@
 /**
  * Risk tiering: five questions set a project's tier, and the tier decides which
- * guardrails it must have. Claude's design, not legal advice; the Field Guide
- * labels it as such.
+ * guardrails it must have. A starting point, not legal advice.
  */
 
 export const TIERS = ["Low", "Medium", "High"] as const;

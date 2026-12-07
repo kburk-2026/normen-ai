@@ -13,6 +13,13 @@ export type ShippedEntry = {
 
 export const SHIPPED: ShippedEntry[] = [
   {
+    date: "2026-12-07",
+    kind: "Design",
+    label: "P1-10",
+    title: "A new Field Guide",
+    body: "The Field Guide now starts with how to use Normen: the Console, phases and checkpoints, blocks, the Fit Check, Guardrails, the Scorecard, ROI, Pulse, the Timeline and export. A second part explains why it works this way: seven phases, four AI stages, checkpoints, risk tiers and human review. The phase reference follows, now including the higher-ed pack, without source labels.",
+  },
+  {
     date: "2026-12-04",
     kind: "Milestone",
     label: "P0-4",

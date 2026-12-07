@@ -1,5 +1,6 @@
 import { PHASES, type PhaseId } from "@/content/phases";
 import { CHECKPOINTS } from "@/content/lifecycle";
+import { CASE_STUDY_REWORDED } from "@/content/caseStudy";
 import { DEMO_ADDED_PAGES, DEMO_PROJECT, DEMO_VERSION, OLD_DEMO_CREATED, OLD_SEED_TIME, SEED_TIME, allDefaultSections, PROJECT_STATUSES, type Project } from "@/content/demo";
 import { normalizeBlocks } from "@/content/blocks";
 import { FIT_BANDS } from "@/content/fitCheck";
@@ -98,6 +99,20 @@ function fitCheckOf(saved: Partial<Project>, isDemo: boolean): { fitCheck?: FitR
   return isDemo && (saved.demoVersion ?? 0) < 4 && DEMO_PROJECT.fitCheck ? { fitCheck: DEMO_PROJECT.fitCheck } : {};
 }
 
+/** Case study blocks: swap seed text that was reworded, where a field still holds it exactly. */
+function reword<T>(blocks: T): T {
+  if (!blocks) return blocks;
+  const swap = (v: unknown): unknown =>
+    typeof v === "string"
+      ? (CASE_STUDY_REWORDED.find(([old]) => old === v)?.[1] ?? v)
+      : Array.isArray(v)
+        ? v.map(swap)
+        : v && typeof v === "object"
+          ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x)]))
+          : v;
+  return swap(blocks) as T;
+}
+
 export function normalizeProject(saved: Partial<Project>): Project {
   const base = saved.id ? undefined : DEMO_PROJECT;
   // A save with no ID is the phase 1 demo: it gets the demo's written pages.
@@ -116,9 +131,10 @@ export function normalizeProject(saved: Partial<Project>): Project {
       // Demo pages saved before blocks existed, and never edited, get the demo's written content.
       const seeded = DEMO_PROJECT.sections[phase.id].find((d) => d.id === x.id);
       const untouched = (saved.isDemo || !saved.id) && seeded && !x.blocks?.length && [seeded.updatedAt, OLD_SEED_TIME].includes(x.updatedAt);
+      const blocks = untouched ? seeded.blocks : saved.caseStudy ? reword(x.blocks) : x.blocks;
       return {
         ...x,
-        blocks: normalizeBlocks(untouched ? seeded.blocks : x.blocks),
+        blocks: normalizeBlocks(blocks),
         updatedAt: fromOldSeed(x.updatedAt) ?? new Date().toISOString(),
       };
     });

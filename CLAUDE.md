@@ -18,11 +18,10 @@ Supabase for shared workspaces (free plan). Everything must stay on free tiers: 
 ## Content model
 
 - 7 lifecycle phases (Conceive, Plan, Develop, Qualify, Launch, Deliver, Retire)
-  mapped to 4 AI stages (Ideation, Data, R&D, Deployment). Source: two course
-  transcripts on the AI product development stages and lifecycle.
+  mapped to 4 AI stages (Ideation, Data, R&D, Deployment).
 - Governance, bias testing, human review, evaluation metrics and post-launch
-  monitoring are Claude's additions on top of the course material. Label them as
-  such in the Field Guide.
+  monitoring are part of Normen's method. The app never credits a course or
+  Claude for any item (P1-10): no source labels, no "Claude's design".
 - Content lives in `src/content/` as typed data. List and board views read the
   same data.
 
@@ -56,8 +55,8 @@ names the Console "Workbench" (components, routes).
 1. Scaffold, theme, nav, Overview. **Done (code written, compiled in dev).**
 2. Content model for all 7 phases (activities, guardrails, scorecard items,
    checkpoint criteria) and the Workbench list view. **Done.** Content in
-   `src/content/lifecycle.ts` (each item tagged `course` or `claude`; Karen
-   approved it 2026-11-04), demo seed in `src/content/demo.ts`, state in
+   `src/content/lifecycle.ts` (Karen approved it 2026-11-04; the
+   course/claude source tags were removed in P1-10), demo seed in `src/content/demo.ts`, state in
    `src/state/ProjectProvider.tsx` (localStorage key `normen:project:v1`).
    Activities in locked phases are read-only.
 3. Board toggle; checkpoint locking with overrides that require a logged reason.
@@ -75,8 +74,7 @@ names the Console "Workbench" (components, routes).
    whatever the total. Answers are not saved; the result is not yet linked to
    the Conceive checkpoint (possible follow-up).
 5. Field Guide, Shipped, export to Markdown and PDF (print stylesheet).
-   **Done.** Field Guide (`src/app/field-guide`) shows every item with a Course
-   or Claude's addition tag; stage descriptions are Claude's. Shipped is the
+   **Done.** Field Guide rewritten in P1-10 (see below). Shipped is the
    app's changelog, written by hand in `src/content/shipped.ts`: add an entry at
    the top with each release. Export lives on the Workbench: Markdown download
    (`src/lib/exportProject.ts`) and PDF via the browser's print dialog, which
@@ -229,8 +227,8 @@ Milestones (a mockup before each, Karen approves before any push):
     **Done.** Karen approved the mockup 2026-11-15. Route
     `/workbench/<id>/guardrails` (sidebar link under Pulse); `/guardrails`
     lists every project's tier and coverage plus the tier rules. Questions
-    and tier rules in `src/content/riskTier.ts` (Claude's design, labeled in
-    the Field Guide's new "Risk tiers" section), rules in
+    and tier rules in `src/content/riskTier.ts` (shown in the Field Guide's
+    "Risk tiers" section), rules in
     `src/state/guardrails.ts`, UI in `src/components/guardrails/`. Tier =
     highest tier any answer reaches; none until all five are answered. Low
     requires 6 guardrails, Medium 11, High all 14. Statuses: To do, In
@@ -364,6 +362,13 @@ Karen's approval of a one-line plan before coding.
   `guardrailsFor(track, higherEd)` and `requiredFor(tier, higherEd)`.
   Switching on or off is logged and keeps statuses. No legal deadlines in
   the wording; it points to counsel and the registrar.
+- **P1-10 done (Field Guide rewrite).** Karen approved the draft
+  2026-12-07. `src/components/FieldGuide.tsx` (page at
+  `src/app/field-guide`): "Using Normen" (how each part works), "Why it
+  works this way" (phases, the four AI stages, checkpoints, tiers, human
+  review), then the phase reference and `TierRules`. `SourceTag` and the
+  `source` field on content items are gone. Career Studio case study
+  names "a commercial AI model API", not a model brand.
 
 ## Adding a demo page
 

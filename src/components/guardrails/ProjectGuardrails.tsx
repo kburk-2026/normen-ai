@@ -125,7 +125,7 @@ export default function ProjectGuardrails() {
             {requiredFor("High", pack).length}.
           </p>
           <p className="mt-3 text-xs text-faint">
-            The questions and tiers are Claude&apos;s design, not legal advice. Check the tier with your legal or compliance team.
+            The questions and tiers are a starting point, not legal advice. Check the tier with your legal or compliance team.
           </p>
         </aside>
       </div>

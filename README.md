@@ -16,7 +16,7 @@ Normen AI maps the seven product management lifecycle phases (Conceive, Plan, De
 - **Guardrails:** five questions set each project's risk tier, and the tier decides which guardrails it must have.
 - **ROI:** what a project saves against what it costs, with payback and a cautious case. Also a calculator block.
 - **Fit Check:** ten weighted questions that tell you whether a problem needs AI at all. Save the score to a project and it shows as evidence on the Conceive checkpoint.
-- **Field Guide:** the whole method, with every item labeled as course material or Claude's addition.
+- **Field Guide:** how to use Normen, why it works the way it does, and a reference for every phase's activities, guardrails, measures and checkpoints.
 - **Shipped:** what changed in the app, and when.
 
 ## Status
@@ -83,7 +83,7 @@ src/
 
 **Charts that can be read without seeing them.** Pulse charts show one measure each (never two axes), with a dashed alert line. Every chart is described in words, can be read week by week with the arrow keys, and sits above a table holding every number. Weeks past an alert line carry a warning icon and words, never color alone.
 
-**Risk tiers take the worst answer, not an average.** Each of the five tier questions points to Low, Medium or High, and the project takes the highest, so one serious answer (sensitive data, decisions about people made on their own) is enough for High. Each tier requires its own guardrails plus every lower tier's. The rules are Claude's design and the Field Guide says so.
+**Risk tiers take the worst answer, not an average.** Each of the five tier questions points to Low, Medium or High, and the project takes the highest, so one serious answer (sensitive data, decisions about people made on their own) is enough for High. Each tier requires its own guardrails plus every lower tier's. The rules are a starting point, not legal advice, and the app says so.
 
 **ROI arithmetic in the open.** The ROI model (`src/lib/roi.ts`) is plain arithmetic on the user's own numbers, shown line by line under "Show the working" and in the exports. A cautious case (half the share of tasks, half the minutes saved) always sits beside the expected one.
 
@@ -120,7 +120,7 @@ Checked against WCAG 2.1 AA in milestone 6:
 
 - **Norm, the mascot, is used sparingly:** a small peeking Norm in the header, then only onboarding, empty states, Fit Check results and checkpoints. The working views themselves stay clean.
 - **No paid AI APIs.** The Fit Check uses transparent, rule-based scoring. Its weights add up to 100, and one answer (serious harm that nobody would catch) caps the result regardless of the total.
-- **Honest sources.** Items from the course material and Claude's additions are labeled separately in the Field Guide. Scorecard targets are examples, not recommendations.
+- **Honest limits.** Tier rules are a starting point, not legal advice. Scorecard targets are examples, not recommendations.
 
 ## Run locally
 
