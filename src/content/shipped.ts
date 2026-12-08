@@ -13,6 +13,13 @@ export type ShippedEntry = {
 
 export const SHIPPED: ShippedEntry[] = [
   {
+    date: "2026-12-08",
+    kind: "Fix",
+    label: "P1-1",
+    title: "Status that agrees with the work",
+    body: "A phase now says Not started until someone moves an activity or ticks a checkpoint criterion, so a new project no longer reads Draft beside In progress. When the project status and the phases disagree (work has started on a Draft, every checkpoint is passed, or a Complete project still has a phase open), the sidebar asks, with one click to change it or keep it. The status never changes by itself.",
+  },
+  {
     date: "2026-12-07",
     kind: "Design",
     label: "P1-10",

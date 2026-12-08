@@ -12,6 +12,7 @@ import type { Section } from "@/content/demo";
 import { formatDate, localDay } from "@/lib/format";
 import { useProject, useWorkspace } from "@/state/ProjectProvider";
 import { useEditMode, type Mode } from "@/state/editMode";
+import { phaseStarted } from "@/state/statusHint";
 import { phaseState } from "@/state/project";
 
 /** One section page inside a phase: Overview, Checklist, or one of the user's own. */
@@ -64,7 +65,9 @@ export default function SectionView({ phase: phaseId, section }: { phase: PhaseI
           {state === "passed"
             ? `Checkpoint passed${passedOn ? ` ${formatDate(passedOn)}` : ""}`
             : state === "current"
-              ? "In progress"
+              ? phaseStarted(project, phaseId)
+                ? "In progress"
+                : "Not started"
               : "Locked"}
         </span>
       </p>

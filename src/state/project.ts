@@ -156,6 +156,9 @@ export function normalizeProject(saved: Partial<Project>): Project {
     status: PROJECT_STATUSES.includes(saved.status as never)
       ? (saved.status as Project["status"])
       : (base?.status ?? "Draft"),
+    ...((k) => (k.length ? { statusKept: k } : {}))(
+      Array.isArray(saved.statusKept) ? saved.statusKept.filter((x) => ["draft-started", "all-passed", "complete-open"].includes(x)) : [],
+    ),
     isDemo,
     ...(isDemo ? { demoVersion: DEMO_VERSION } : {}),
     ...(saved.caseStudy === true ? { caseStudy: true } : {}),

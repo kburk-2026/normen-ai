@@ -5,6 +5,7 @@ import { PHASES, STAGES, type PhaseId } from "@/content/phases";
 import { lifecycleFor } from "@/content/lifecycle";
 import { useProject } from "@/state/ProjectProvider";
 import { openCriteria, overrideFor, phaseState } from "@/state/project";
+import { phaseStarted } from "@/state/statusHint";
 import PhaseChecklist, { PhaseBadge } from "./PhaseChecklist";
 
 export default function ListView({
@@ -70,7 +71,7 @@ function PhaseCard({
             <span className="sr-only">
               , {doneHere} of {acts.length} activities done,
             </span>
-            <PhaseBadge state={state} flagged={flagged} />
+            <PhaseBadge state={state} flagged={flagged} started={phaseStarted(project, id)} />
             <IconChevronDown size={18} className="transition-transform group-open:rotate-180" aria-hidden />
           </span>
         </summary>

@@ -6,6 +6,7 @@ import type { Reading } from "@/content/scorecard";
 import type { AlertLines, CheckIn, Incident } from "@/content/pulse";
 import type { GuardrailStatus } from "@/content/riskTier";
 import type { RoiModel } from "@/content/roi";
+import { keepStatus, type StatusHintKind } from "./statusHint";
 import { CASE_STUDY_ID, CASE_STUDY_PROJECT } from "@/content/caseStudy";
 import { DEMO_ID, DEMO_PROJECT, type ActivityDetail, type ActivityStatus, type FitResult, type Project, type ProjectStatus, type Section } from "@/content/demo";
 import { FIT_BANDS } from "@/content/fitCheck";
@@ -332,7 +333,12 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           return next.name === p.name ? next : addLog(next, `Project renamed: ${p.name} to ${next.name}`);
         }),
       setProjectStatus: (id, status) =>
-        updateProject(id, (p) => (p.status === status ? p : addLog({ ...p, status }, `Status changed: ${p.status} to ${status}`))),
+        updateProject(id, (p) => {
+          if (p.status === status) return p;
+          const next = { ...p, status };
+          delete next.statusKept;
+          return addLog(next, `Status changed: ${p.status} to ${status}`);
+        }),
       saveFitCheck: (id, result) =>
         updateProject(id, (p) =>
           addLog({ ...p, fitCheck: result }, `Fit Check saved: ${result.score} out of 100 (${FIT_BANDS[result.band].title})`),
@@ -413,6 +419,8 @@ type ProjectValue = {
   setTierAnswer: (questionId: string, answer: number) => void;
   setGuardrailStatus: (id: string, status: GuardrailStatus) => void;
   setGuardrailReason: (id: string, reason: string) => void;
+  /** Hide one kind of status prompt for this project (P1-1). */
+  keepStatus: (kind: StatusHintKind) => void;
   /** Switch the higher-ed guardrail pack on or off. Logged. */
   setHigherEd: (on: boolean) => void;
   /** Replace the project's ROI model. Edits write one changelog line a day. */
@@ -539,6 +547,7 @@ export function ProjectScope({ project, children }: { project: Project; children
       setGuardrailStatus: (id, status) => update((p) => G.setGuardrailStatus(p, id, status)),
       setGuardrailReason: (id, reason) => update((p) => G.setGuardrailReason(p, id, reason, today())),
       setHigherEd: (on) => update((p) => G.setHigherEd(p, on)),
+      keepStatus: (kind) => update((p) => keepStatus(p, kind)),
       setRoi: (roi) => update((p) => addLog({ ...p, roi }, "ROI model edited", `roi:${today()}`)),
       setPhaseTarget: (phase, date) => update((p) => T.setPhaseTarget(p, phase, date)),
     }),

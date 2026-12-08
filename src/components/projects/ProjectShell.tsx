@@ -12,6 +12,7 @@ import {
   IconCoin,
   IconGauge,
   IconHeartbeat,
+  IconInfoCircle,
   IconShieldCheck,
   IconLayoutKanban,
   IconLayoutList,
@@ -26,6 +27,7 @@ import Workbench from "@/components/workbench/Workbench";
 import { PHASES, type PhaseId } from "@/content/phases";
 import { PROJECT_STATUSES, projectKind, type Section } from "@/content/demo";
 import SaveProblem from "@/components/account/SaveProblem";
+import { visibleHint } from "@/state/statusHint";
 import { ProjectScope, useProject, useWorkspace } from "@/state/ProjectProvider";
 import { phaseState } from "@/state/project";
 import { ProjectToolsProvider } from "./ProjectTools";
@@ -129,6 +131,41 @@ function Shell({ route }: { route: Route }) {
   );
 }
 
+/** P1-1: asks when the project status and the phases disagree. Never changes the status by itself. */
+function StatusHintNote() {
+  const { project, readOnly, keepStatus } = useProject();
+  const { setProjectStatus } = useWorkspace();
+  const hint = visibleHint(project);
+  return (
+    <div role="status" aria-live="polite">
+      {hint && !readOnly && (
+        <div className="mt-3 rounded-xl border border-line bg-canvas p-3 text-xs">
+          <p className="flex gap-1.5 text-muted">
+            <IconInfoCircle size={14} className="mt-px shrink-0 text-steel-soft" aria-hidden />
+            {hint.note}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setProjectStatus(project.id, hint.to)}
+              className="rounded-full bg-orange px-3 py-1 text-xs font-medium text-orange-ink transition-colors hover:bg-orange-soft"
+            >
+              Set to {hint.to}
+            </button>
+            <button
+              type="button"
+              onClick={() => keepStatus(hint.kind)}
+              className="rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors hover:text-ink"
+            >
+              {hint.keep}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Sidebar({ route }: { route: Route }) {
   const { project, addSection } = useProject();
   const { setProjectStatus } = useWorkspace();
@@ -192,6 +229,7 @@ function Sidebar({ route }: { route: Route }) {
             ))}
           </select>
         </label>
+        <StatusHintNote />
 
         <nav aria-label="Project" className="mt-4">
           <ul className="space-y-0.5">

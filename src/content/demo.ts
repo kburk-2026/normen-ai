@@ -76,6 +76,8 @@ export type Project = {
   name: string;
   blurb: string;
   status: ProjectStatus;
+  /** Status prompts answered with Keep (P1-1). Cleared when the status changes. */
+  statusKept?: ("draft-started" | "all-passed" | "complete-open")[];
   /** True only for the seeded Expense triage demo. */
   isDemo?: boolean;
   /** Building a model, or adopting a vendor's AI tool. Missing means "build". */

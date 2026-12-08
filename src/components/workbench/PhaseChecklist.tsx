@@ -84,7 +84,8 @@ export default function PhaseChecklist({
   );
 }
 
-export function PhaseBadge({ state, flagged }: { state: PhaseState; flagged: boolean }) {
+/** started: false shows a current phase with nothing touched as Not started (P1-1). */
+export function PhaseBadge({ state, flagged, started = true }: { state: PhaseState; flagged: boolean; started?: boolean }) {
   if (flagged)
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-tan-bg px-2.5 py-0.5 text-xs text-tan-soft">
@@ -97,6 +98,8 @@ export function PhaseBadge({ state, flagged }: { state: PhaseState; flagged: boo
         <IconLockOpen size={13} aria-hidden /> Checkpoint passed
       </span>
     );
+  if (state === "current" && !started)
+    return <span className="rounded-full bg-canvas px-2.5 py-0.5 text-xs text-muted ring-1 ring-line">Not started</span>;
   if (state === "current")
     return <span className="rounded-full bg-steel-bg px-2.5 py-0.5 text-xs text-steel-soft">In progress</span>;
   return (

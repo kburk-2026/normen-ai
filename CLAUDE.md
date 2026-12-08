@@ -362,6 +362,14 @@ Karen's approval of a one-line plan before coding.
   `guardrailsFor(track, higherEd)` and `requiredFor(tier, higherEd)`.
   Switching on or off is logged and keeps statuses. No legal deadlines in
   the wording; it points to counsel and the registrar.
+- **P1-1 done (status and phase progress).** Karen approved the mockup
+  2026-12-08. `src/state/statusHint.ts`: a current phase with no activity
+  off To do and no ticked criterion reads "Not started" (`phaseStarted`).
+  The sidebar (`StatusHintNote` in ProjectShell) asks on three
+  disagreements: Draft with work started, all seven passed but not
+  Complete or In Review, Complete with a phase open. Never changes the
+  status itself; In Review never prompts; viewers see nothing. Keep saves
+  the kind in `project.statusKept`; any status change clears it.
 - **P1-10 done (Field Guide rewrite).** Karen approved the draft
   2026-12-07. `src/components/FieldGuide.tsx` (page at
   `src/app/field-guide`): "Using Normen" (how each part works), "Why it
