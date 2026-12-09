@@ -1,14 +1,16 @@
-# Free Supabase projects pause after 7 days without activity.
-# This sends one signed-out request a week so the database stays awake.
-# Signed-out visitors have no table access, so Postgres answers
-# "permission denied" (42501): that answer proves the database ran.
-# Any other answer (for example a paused project) fails the job, and
-# GitHub emails the repo owner.
+# Free Supabase projects pause when the database sees too few user
+# queries over 7 days ("a few user requests each day" is enough, per
+# Supabase's docs). Only queries that complete count: a table read that
+# fails with "permission denied" does not. Signed-out visitors cannot
+# read any table, so this calls the GraphQL endpoint instead, which runs
+# a real query as the signed-out role and reads no data. HTTP 200 means
+# the database answered; anything else (for example a paused project)
+# fails the job, and GitHub emails the repo owner.
 name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: "17 9 * * 1,4" # Mondays and Thursdays, 09:17 UTC
+    - cron: "17 1,9,17 * * *" # three times a day
   workflow_dispatch:
 
 permissions: {}
@@ -19,11 +21,11 @@ jobs:
     steps:
       - name: Ping the database
         run: |
-          body=$(curl -sS --max-time 30 \
-            "https://blkxbunrafwidyuaheux.supabase.co/rest/v1/workspaces?select=id&limit=1" \
-            -H "apikey: sb_publishable_FjFxLt74V0raLSSdk7SPAA_8n9__OI2")
-          echo "$body"
-          case "$body" in
-            *42501*|"[]"*) echo "Database answered." ;;
-            *) echo "Unexpected answer: the project may be paused."; exit 1 ;;
-          esac
+          code=$(curl -sS --max-time 30 -o body.txt -w "%{http_code}" -X POST \
+            "https://blkxbunrafwidyuaheux.supabase.co/graphql/v1" \
+            -H "apikey: sb_publishable_FjFxLt74V0raLSSdk7SPAA_8n9__OI2" \
+            -H "Content-Type: application/json" \
+            -d '{"query":"{ __typename }"}')
+          cat body.txt; echo
+          if [ "$code" = "200" ]; then echo "Database answered."
+          else echo "Unexpected HTTP $code: the project may be paused."; exit 1; fi
