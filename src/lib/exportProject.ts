@@ -28,7 +28,7 @@ import {
   riskLevel,
   type Block,
 } from "@/content/blocks";
-import { openCriteria, overrideFor, phaseState } from "@/state/project";
+import { criterionMet, metByFit, openCriteria, overrideFor, phaseState } from "@/state/project";
 import { formatDate, localDay } from "./format";
 import { hostOf } from "./media";
 import { cautiousInputs, hoursText, isReady, money, paybackText, roiResult, workingLines } from "./roi";
@@ -263,7 +263,9 @@ function checklistToMarkdown(project: Project, phaseId: PhaseId): string[] {
   }
 
   out.push("", "**Checkpoint**", "");
-  for (const c of CHECKPOINTS.filter((x) => x.phase === phaseId)) out.push(`- ${project.checks[c.id] ? "[x]" : "[ ]"} ${c.text}`);
+  for (const c of CHECKPOINTS.filter((x) => x.phase === phaseId)) out.push(
+      `- ${criterionMet(project, c.id) ? "[x]" : "[ ]"} ${c.text}${metByFit(project, c.id) ? ` (met by Fit Check ${project.fitCheck?.score})` : ""}`,
+    );
   if (phaseId === "conceive" && project.fitCheck) out.push("", fitCheckLine(project.fitCheck));
 
   const o = overrideFor(project, phaseId);

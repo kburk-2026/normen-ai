@@ -22,8 +22,19 @@ export function phaseState(project: Project, phase: PhaseId): PhaseState {
   return PHASES.slice(0, index).every((p) => project.passed.includes(p.id)) ? "current" : "locked";
 }
 
+/** The criterion the Fit Check speaks to: "AI is the right answer". */
+export const FIT_CRITERION = "C-102";
+
+/** P1-2: a saved Fit Check of 70 or above meets C-102 by itself. */
+export const metByFit = (project: Project, criterionId: string) =>
+  criterionId === FIT_CRITERION && project.fitCheck?.band === "good";
+
+/** Met when ticked by hand, or met by the Fit Check. Every view and the pass rule read this. */
+export const criterionMet = (project: Project, criterionId: string) =>
+  !!project.checks[criterionId] || metByFit(project, criterionId);
+
 export function openCriteria(project: Project, phase: PhaseId): string[] {
-  return CHECKPOINTS.filter((c) => c.phase === phase && !project.checks[c.id]).map((c) => c.id);
+  return CHECKPOINTS.filter((c) => c.phase === phase && !criterionMet(project, c.id)).map((c) => c.id);
 }
 
 export function overrideFor(project: Project, phase: PhaseId) {
@@ -59,7 +70,7 @@ export function passWithOverride(project: Project, phase: PhaseId, reason: strin
 /** Criteria can be ticked in the current phase and in passed phases (to close out an override), never in locked ones. */
 export function toggleCheck(project: Project, criterionId: string): Project {
   const c = CHECKPOINTS.find((x) => x.id === criterionId);
-  if (!c || phaseState(project, c.phase) === "locked") return project;
+  if (!c || phaseState(project, c.phase) === "locked" || metByFit(project, criterionId)) return project;
   return { ...project, checks: { ...project.checks, [criterionId]: !project.checks[criterionId] } };
 }
 

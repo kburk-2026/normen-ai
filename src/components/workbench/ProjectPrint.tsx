@@ -4,7 +4,7 @@ import { PHASES } from "@/content/phases";
 import type { ActivityDetail } from "@/content/demo";
 import { guardrailsFor, isHigherEd, lifecycleFor } from "@/content/lifecycle";
 import { useProject } from "@/state/ProjectProvider";
-import { openCriteria, overrideFor } from "@/state/project";
+import { criterionMet, metByFit, openCriteria, overrideFor } from "@/state/project";
 import { fitCheckLine, phaseLabel } from "@/lib/exportProject";
 import { STATUS_ORDER, allMetrics, recordOf, statusCounts, statusOf } from "@/state/scorecard";
 import { pastAlert } from "@/state/pulse";
@@ -92,7 +92,8 @@ export default function ProjectPrint({ withImages }: { withImages: boolean }) {
                   <ul>
                     {CHECKPOINTS.filter((c) => c.phase === phase.id).map((c) => (
                       <li key={c.id}>
-                        {project.checks[c.id] ? "☑" : "☐"} {c.text}
+                        {criterionMet(project, c.id) ? "☑" : "☐"} {c.text}
+                        {metByFit(project, c.id) && ` (met by Fit Check ${project.fitCheck?.score})`}
                       </li>
                     ))}
                   </ul>

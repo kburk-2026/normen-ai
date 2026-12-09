@@ -17,7 +17,7 @@ import { lifecycleFor } from "@/content/lifecycle";
 import { PHASES, type PhaseId } from "@/content/phases";
 import { useProject } from "@/state/ProjectProvider";
 import { formatDate } from "@/lib/format";
-import { MIN_REASON, canPass, openCriteria, overrideFor, phaseState } from "@/state/project";
+import { FIT_CRITERION, MIN_REASON, canPass, criterionMet, metByFit, openCriteria, overrideFor, phaseState } from "@/state/project";
 
 export default function CheckpointPanel({
   phase,
@@ -57,22 +57,23 @@ export default function CheckpointPanel({
     <div className="rounded-xl bg-canvas p-4">
       <h3 className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-tan">
         {state === "passed" ? <IconLockOpen size={14} aria-hidden /> : <IconLock size={14} aria-hidden />}
-        Checkpoint · {met} of {criteria.length}
+        Checkpoint · {met} of {criteria.length} met
       </h3>
 
       <ul className="mt-2 space-y-1.5">
         {criteria.map((c) => {
-          const checked = !!project.checks[c.id];
+          const checked = criterionMet(project, c.id);
+          const byFit = metByFit(project, c.id);
           return (
             <li key={c.id}>
               <label
-                className={`flex gap-2 text-sm ${state === "locked" ? "cursor-not-allowed text-muted" : "cursor-pointer"}`}
+                className={`flex gap-2 text-sm ${state === "locked" ? "cursor-not-allowed text-muted" : byFit ? "" : "cursor-pointer"}`}
               >
                 <input
                   type="checkbox"
                   className="peer sr-only"
                   checked={checked}
-                  disabled={state === "locked"}
+                  disabled={state === "locked" || byFit}
                   onChange={() => toggleCheck(c.id)}
                 />
                 <span className="mt-0.5 shrink-0 rounded peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-orange">
@@ -203,12 +204,9 @@ export default function CheckpointPanel({
   );
 }
 
-/** The checkpoint criterion the Fit Check is evidence for: "AI is the right answer". */
-const FIT_CRITERION = "C-102";
-
 /**
  * The project's saved Fit Check result, under the criterion it supports.
- * Evidence only: it never ticks or blocks the criterion.
+ * A result of 70 or above meets the criterion (P1-2); below that it is evidence only.
  */
 function FitEvidence() {
   const { project } = useProject();
@@ -226,7 +224,9 @@ function FitEvidence() {
           <Link href={href} className={link}>
             Run it again <IconArrowRight size={12} aria-hidden />
           </Link>
-          {f.band !== "good" && (
+          {f.band === "good" ? (
+            <span className="basis-full text-muted">Met by the Fit Check. If a later result falls below 70, tick it yourself with a reason.</span>
+          ) : (
             <span className="basis-full text-muted">
               {f.capped ? "The cost of a mistake rules AI out" : "Below 70"}: write your reason to go ahead before ticking this.
             </span>

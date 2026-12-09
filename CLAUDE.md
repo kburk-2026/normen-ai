@@ -362,6 +362,12 @@ Karen's approval of a one-line plan before coding.
   `guardrailsFor(track, higherEd)` and `requiredFor(tier, higherEd)`.
   Switching on or off is logged and keeps statuses. No legal deadlines in
   the wording; it points to counsel and the registrar.
+- **P1-2 done (checkpoint count).** Karen approved the mockup 2026-12-08.
+  `criterionMet(project, id)` in `src/state/project.ts` is the only way to
+  read whether a criterion is met: a manual tick, or `metByFit` (C-102 with
+  a saved Fit Check band "good"). `openCriteria`, the pass rule, the
+  checkpoint panel, print, Markdown export and `phaseStarted` use it.
+  While met by the Fit Check, C-102 cannot be unticked.
 - **P1-1 done (status and phase progress).** Karen approved the mockup
   2026-12-08. `src/state/statusHint.ts`: a current phase with no activity
   off To do and no ticked criterion reads "Not started" (`phaseStarted`).

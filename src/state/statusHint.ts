@@ -1,7 +1,7 @@
 import { PHASES, type PhaseId } from "@/content/phases";
 import { ACTIVITIES, CHECKPOINTS } from "@/content/lifecycle";
 import type { Project, ProjectStatus } from "@/content/demo";
-import { phaseState } from "./project";
+import { criterionMet, phaseState } from "./project";
 
 /**
  * P1-1: the project status is set by hand, so it can disagree with the
@@ -9,12 +9,12 @@ import { phaseState } from "./project";
  * status never changes on its own.
  */
 
-/** Work has started in a phase: an activity moved off To do, or a criterion is ticked. */
+/** Work has started in a phase: an activity moved off To do, or a criterion is met. */
 export function phaseStarted(p: Project, phase: PhaseId): boolean {
   return (
     p.passed.includes(phase) ||
     ACTIVITIES.some((a) => a.phase === phase && (p.activities[a.id] ?? "todo") !== "todo") ||
-    CHECKPOINTS.some((c) => c.phase === phase && p.checks[c.id])
+    CHECKPOINTS.some((c) => c.phase === phase && criterionMet(p, c.id))
   );
 }
 

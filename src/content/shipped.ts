@@ -15,6 +15,13 @@ export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-08",
     kind: "Fix",
+    label: "P1-2",
+    title: "Checkpoint counts that match",
+    body: "A saved Fit Check of 70 or above now meets the Conceive criterion \"AI is the right answer\" by itself, marked \"Met by the Fit Check\". The checkpoint count, the Pass button, print and Markdown export all count it. Below 70 it stays a manual tick after a written reason, and the count reads \"of 3 met\" so it is plainly about criteria.",
+  },
+  {
+    date: "2026-12-08",
+    kind: "Fix",
     label: "P1-1",
     title: "Status that agrees with the work",
     body: "A phase now says Not started until someone moves an activity or ticks a checkpoint criterion, so a new project no longer reads Draft beside In progress. When the project status and the phases disagree (work has started on a Draft, every checkpoint is passed, or a Complete project still has a phase open), the sidebar asks, with one click to change it or keep it. The status never changes by itself.",
