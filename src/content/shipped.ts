@@ -13,6 +13,13 @@ export type ShippedEntry = {
 
 export const SHIPPED: ShippedEntry[] = [
   {
+    date: "2026-12-10",
+    kind: "Fix",
+    label: "P1-3",
+    title: "Board cards move with arrows",
+    body: "Board cards never dragged, so the Board now says so and every card has arrow buttons to move it to the next or previous column. They work from the keyboard, and the status circle still cycles as before.",
+  },
+  {
     date: "2026-12-08",
     kind: "Fix",
     label: "P1-2",

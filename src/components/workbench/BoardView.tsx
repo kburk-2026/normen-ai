@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { IconLock } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight, IconLock } from "@tabler/icons-react";
 import { PHASES, STAGES, type PhaseId } from "@/content/phases";
 import { lifecycleFor } from "@/content/lifecycle";
 import type { ActivityStatus } from "@/content/demo";
@@ -17,7 +17,7 @@ const COLUMNS: ActivityStatus[] = ["todo", "doing", "done"];
 
 /** Same data as the list: columns are status, chips pick the phase. */
 export default function BoardView() {
-  const { project, statusOf, detailOf } = useProject();
+  const { project, statusOf, setStatus, detailOf } = useProject();
   const { activities: ACTIVITIES } = lifecycleFor(project.track);
   const current = PHASES.find((p) => phaseState(project, p.id) === "current");
   const [filter, setFilter] = useState<Filter>(current?.id ?? "open");
@@ -43,7 +43,11 @@ export default function BoardView() {
         })}
       </div>
 
-      <div className="mt-4 grid items-start gap-3 md:grid-cols-3">
+      <p className="mt-3 text-xs text-faint">
+        Cards do not drag. Move one with the arrows on the card, or click its status circle.
+      </p>
+
+      <div className="mt-3 grid items-start gap-3 md:grid-cols-3">
         {COLUMNS.map((col) => {
           const cards = shown.filter((a) => statusOf(a.id) === col);
           return (
@@ -56,9 +60,13 @@ export default function BoardView() {
                   const phase = PHASES.find((p) => p.id === a.phase)!;
                   const d = detailOf(a.id);
                   const overdue = isOverdue(d.due, col === "done");
+                  const locked = phaseState(project, a.phase) === "locked";
+                  const i = COLUMNS.indexOf(col);
+                  const left = COLUMNS[i - 1];
+                  const right = COLUMNS[i + 1];
                   return (
                     <li key={a.id} className="flex items-start gap-2 rounded-xl bg-canvas p-3">
-                      <StatusButton activity={a} locked={phaseState(project, a.phase) === "locked"} size={18} />
+                      <StatusButton activity={a} locked={locked} size={18} />
                       <div className="min-w-0 flex-1">
                         <ActivityTitle id={a.id} title={a.title} className="text-sm" />
                         <p className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -82,6 +90,30 @@ export default function BoardView() {
                             </span>
                           )}
                         </p>
+                        {!locked && (
+                          <p className="mt-2 flex gap-1">
+                            {left && (
+                              <button
+                                type="button"
+                                onClick={() => setStatus(a.id, left)}
+                                aria-label={`Move ${a.id} ${a.title} to ${STATUS[left].label}`}
+                                className="inline-flex items-center gap-0.5 rounded-full border border-line px-2 py-0.5 text-[11px] text-muted transition-colors hover:text-ink"
+                              >
+                                <IconChevronLeft size={12} aria-hidden /> {STATUS[left].label}
+                              </button>
+                            )}
+                            {right && (
+                              <button
+                                type="button"
+                                onClick={() => setStatus(a.id, right)}
+                                aria-label={`Move ${a.id} ${a.title} to ${STATUS[right].label}`}
+                                className="ml-auto inline-flex items-center gap-0.5 rounded-full border border-line px-2 py-0.5 text-[11px] text-muted transition-colors hover:text-ink"
+                              >
+                                {STATUS[right].label} <IconChevronRight size={12} aria-hidden />
+                              </button>
+                            )}
+                          </p>
+                        )}
                       </div>
                     </li>
                   );
