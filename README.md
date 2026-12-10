@@ -13,6 +13,7 @@ Normen AI maps the seven product management lifecycle phases (Conceive, Plan, De
 - **Workbench:** a hub of projects. Each project has the seven phases as tabs, each with an Overview, a Checklist and your own sections. Write in the Overview and your own sections with blocks: text, callouts, dividers and tables, plus a Decision Log, Approval Tracker, Timeline and SWOT, three AI blocks (Risk Register, Model Card, Data Sources) and three media blocks (Image, Video, Files and links). Pass each checkpoint to unlock the next phase, or override it with a logged reason. A Timeline view shows each phase over time, with target dates and dated milestones.
 - **Scorecard:** each project's measures, targets and logged readings, with your own call on each reading.
 - **Pulse:** weekly check-ins once a project is in use, trend charts against your own alert lines, and an incident log.
+- **Portfolio:** every project on one page with status, phase, risk tier, net value per year and its Pulse, plus a way to register an AI tool already in use.
 - **Guardrails:** five questions set each project's risk tier, and the tier decides which guardrails it must have.
 - **ROI:** what a project saves against what it costs, with payback and a cautious case. Also a calculator block.
 - **Fit Check:** ten weighted questions that tell you whether a problem needs AI at all. Save the score to a project and it shows as evidence on the Conceive checkpoint.

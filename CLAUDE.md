@@ -44,11 +44,13 @@ Supabase for shared workspaces (free plan). Everything must stay on free tiers: 
 
 ## Sections
 
-Home (route `/`), Project Console (route `/workbench`, "Console" in the top menu; list view with a board toggle), Fit Check, Guardrails,
-Scorecard, Pulse, Field Guide, Shipped. Exit criteria are "Checkpoints."
-The top menu holds only Home, Console and Pulse (Karen, 2026-11-14); Guardrails,
-Scorecard and Field Guide are reached from Home and the footer. Code still
-names the Console "Workbench" (components, routes).
+Home (route `/`), Project Console (route `/console`, "Console" in the top menu; list view with a board toggle), Portfolio, Fit Check, Guardrails,
+Scorecard, Field Guide, Shipped. Exit criteria are "Checkpoints."
+The top menu holds Home, Console and Portfolio (Portfolio replaced Pulse in
+P1-4); Guardrails, Scorecard and Field Guide are reached from Home and the
+footer. `/workbench/*` and `/pulse` redirect permanently (next.config.ts).
+Components still live in `src/components/workbench/`. Older notes below
+say `/workbench/<id>`; read them as `/console/<id>`.
 
 ## Phase 1 milestones
 
@@ -362,6 +364,36 @@ Karen's approval of a one-line plan before coding.
   `guardrailsFor(track, higherEd)` and `requiredFor(tier, higherEd)`.
   Switching on or off is logged and keeps statuses. No legal deadlines in
   the wording; it points to counsel and the registrar.
+- **Fixes shipped 2026-12-10 (Karen: "complete all the fixes in order").**
+  - P1-3: Board cards move with ‹ / › buttons (no drag), labeled per card.
+  - P1-5: Tools menu sits in the Workbench top row, not the view toolbar.
+  - P1-6: sidebar Timeline link; "All phases" is current only on list view.
+  - P1-7: timeline override markers carry the reason (title + table).
+  - P1-9: Pulse before Launch shows "Starts at Launch." in a dashed frame
+    (no opacity dimming: P2-6 found it failed contrast).
+  - P1-4: `/portfolio` (`src/components/portfolio/Portfolio.tsx`) replaces
+    `/pulse`: status, phase, tier, net per year, Pulse summary per project.
+  - C-4: "Register a tool already in use" on Portfolio
+    (`src/state/register.ts`): adopt project, Conceive to Launch passed by
+    override with a stated reason, `registeredAt`.
+  - P2-3: hide demos toggle (`src/state/hideDemos.tsx`, localStorage
+    `normen:hideDemos`; hidden by default in a shared workspace).
+  - P1-8: Home phase cards link their AI stages to the Field Guide.
+  - C-2: guardrail In place requires evidence (`GuardrailState.evidence`);
+    clearing evidence drops it to In progress. `withSeedEvidence` fills
+    demo and case study copies.
+  - C-5: Vendor block can copy a vendor reviewed in another project
+    (`linkedFrom`), keeping a future review date or setting one a year out.
+  - P2-2: `project.idPrefix` (2 to 5 capitals, set at creation). Stored
+    IDs stay `NRM-xxx`; `displayId()` swaps the prefix wherever shown.
+  - P2-4: header Fit Check always visible; below `sm` the nav wraps to a
+    second row.
+  - P2-5: route renamed `/workbench` to `/console`, with redirects.
+  - P2-6: page audit (names, labels, alt, duplicate ids, contrast) over 18
+    pages; the only failure was the P1-9 dimming. axe itself was not run.
+  - C-3: NIST AI RMF tags built on local branch `c3-nist-tags`
+    (`NIST_FUNCTION` in lifecycle.ts), NOT pushed until Karen confirms
+    each tag against the NIST source.
 - **P1-2 done (checkpoint count).** Karen approved the mockup 2026-12-08.
   `criterionMet(project, id)` in `src/state/project.ts` is the only way to
   read whether a criterion is met: a manual tick, or `metByFit` (C-102 with
