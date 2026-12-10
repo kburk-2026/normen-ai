@@ -134,6 +134,8 @@ export type VendorBlock = {
   reviewed: string;
   nextReview: string;
   evidence: Record<EvidenceKey, EvidenceItem>;
+  /** C-5: copied from a vendor already reviewed in another project. */
+  linkedFrom?: { project: string; at: string };
 };
 
 /** New vendors start with nothing in hand: no evidence looks collected by default. */
@@ -399,6 +401,9 @@ export function normalizeBlocks(raw: unknown): Block[] {
           evidence: Object.fromEntries(
             VENDOR_EVIDENCE.map((e) => [e.key, { status: oneOf(EVIDENCE_STATUSES, saved[e.key]?.status), link: str(saved[e.key]?.link) }]),
           ) as Record<EvidenceKey, EvidenceItem>,
+          ...((l) => (l && str(l.project) && day(l.at) ? { linkedFrom: { project: str(l.project), at: day(l.at) } } : {}))(
+            b.linkedFrom as { project?: unknown; at?: unknown } | undefined,
+          ),
         });
         break;
       }

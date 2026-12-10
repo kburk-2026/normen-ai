@@ -11,7 +11,8 @@ import {
   type EvidenceStatus,
   type VendorBlock,
 } from "@/content/blocks";
-import { formatDate } from "@/lib/format";
+import { formatDate, today } from "@/lib/format";
+import { useWorkspace } from "@/state/ProjectProvider";
 import { isWebUrl } from "@/lib/media";
 import { Card, DateField, field } from "./GovernanceBlocks";
 
@@ -42,6 +43,13 @@ export default function VendorBlockView({ block: b, edit, onChange }: Props) {
 
   return (
     <Card icon={IconBuildingStore} title="Vendor" note={`${evidenceInHand(b)} of ${evidenceNeeded(b)} in hand`}>
+      {edit && <LinkVendor block={b} onPick={set} />}
+      {b.linkedFrom && (
+        <p className="mb-3 rounded-lg bg-canvas px-3 py-2 text-xs text-muted">
+          Copied from {b.linkedFrom.project} on {formatDate(b.linkedFrom.at)}.
+          {b.nextReview ? ` Review it again by ${formatDate(b.nextReview)}.` : " Set a review date below."}
+        </p>
+      )}
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         {DETAILS.map((d) =>
           edit || b[d.key].trim() ? (
@@ -125,5 +133,59 @@ export default function VendorBlockView({ block: b, edit, onChange }: Props) {
         })}
       </ul>
     </Card>
+  );
+}
+
+/** A year from today, YYYY-MM-DD: the default review date for a copied vendor. */
+function inAYear() {
+  const d = new Date(`${today()}T12:00:00`);
+  d.setFullYear(d.getFullYear() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * C-5: start from a vendor already reviewed in another project of this
+ * workspace. Copies the details and evidence, keeps its review date or sets
+ * one a year out, and records where it came from.
+ */
+function LinkVendor({ block, onPick }: { block: VendorBlock; onPick: (p: Partial<VendorBlock>) => void }) {
+  const { projects } = useWorkspace();
+  const options = projects.flatMap((p) =>
+    Object.values(p.sections)
+      .flat()
+      .flatMap((s) => s.blocks ?? [])
+      .filter((x): x is VendorBlock => x.type === "vendor" && x.id !== block.id && !!(x.vendor + x.product).trim())
+      .map((v) => ({ key: `${p.id}:${v.id}`, label: `${v.product || v.vendor}${v.vendor && v.product ? `, ${v.vendor}` : ""} (${p.name})`, project: p.name, v })),
+  );
+  if (!options.length) return null;
+  return (
+    <label className="mb-3 block text-xs text-muted">
+      Start from a vendor already reviewed
+      <select
+        className={`${field} mt-1`}
+        value=""
+        onChange={(e) => {
+          const o = options.find((x) => x.key === e.target.value);
+          if (!o) return;
+          onPick({
+            vendor: o.v.vendor,
+            product: o.v.product,
+            model: o.v.model,
+            terms: o.v.terms,
+            reviewed: o.v.reviewed,
+            nextReview: o.v.nextReview && o.v.nextReview > today() ? o.v.nextReview : inAYear(),
+            evidence: structuredClone(o.v.evidence),
+            linkedFrom: { project: o.project, at: today() },
+          });
+        }}
+      >
+        <option value="">Choose a vendor profile to copy</option>
+        {options.map((o) => (
+          <option key={o.key} value={o.key}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

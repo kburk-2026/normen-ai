@@ -15,6 +15,13 @@ export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
     kind: "Milestone",
+    label: "C-5",
+    title: "Reuse a vendor review",
+    body: "A Vendor block can now start from a vendor already reviewed in another project of the same workspace. Pick it in edit mode and Normen copies the vendor details and evidence, keeps the source's next review date or sets one a year out, and notes where it came from.",
+  },
+  {
+    date: "2026-12-10",
+    kind: "Milestone",
     label: "C-2",
     title: "Evidence for guardrails in place",
     body: "A guardrail can only be marked In place once it has evidence: a short note or a link that shows it is done. The evidence field opens when work starts, clearing it moves the guardrail back to In progress, and print and Markdown export list it. Guardrails marked In place before this change are flagged until evidence is added.",
