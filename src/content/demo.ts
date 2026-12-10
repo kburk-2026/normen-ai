@@ -221,12 +221,12 @@ export const DEMO_PROJECT: Project = {
   guardrails: {
     answers: { people: 1, data: 2, audience: 1, harm: 1, review: 0 },
     statuses: {
-      "G-101": { status: "In place", reason: "" },
-      "G-102": { status: "In place", reason: "" },
+      "G-101": { status: "In place", reason: "", evidence: "Affected groups listed on the Conceive overview" },
+      "G-102": { status: "In place", reason: "", evidence: "Compliance sign-off email, filed with the project" },
       "G-201": { status: "In progress", reason: "" },
-      "G-202": { status: "In place", reason: "" },
+      "G-202": { status: "In place", reason: "", evidence: "Review points written into the Plan requirements" },
       "G-301": { status: "In progress", reason: "" },
-      "G-302": { status: "In place", reason: "" },
+      "G-302": { status: "In place", reason: "", evidence: "Experiment log kept in the team tracker" },
     },
   },
   log: [

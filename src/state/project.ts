@@ -1,6 +1,7 @@
+import type { GuardrailPlan } from "@/content/riskTier";
 import { PHASES, type PhaseId } from "@/content/phases";
 import { CHECKPOINTS } from "@/content/lifecycle";
-import { CASE_STUDY_REWORDED } from "@/content/caseStudy";
+import { CASE_STUDY_PROJECT, CASE_STUDY_REWORDED } from "@/content/caseStudy";
 import { DEMO_ADDED_PAGES, DEMO_PROJECT, DEMO_VERSION, OLD_DEMO_CREATED, OLD_SEED_TIME, SEED_TIME, allDefaultSections, PROJECT_STATUSES, type Project } from "@/content/demo";
 import { normalizeBlocks } from "@/content/blocks";
 import { FIT_BANDS } from "@/content/fitCheck";
@@ -124,6 +125,17 @@ function reword<T>(blocks: T): T {
   return swap(blocks) as T;
 }
 
+/** C-2: a saved demo or case study gets the seed's evidence for guardrails it still has In place without any. */
+function withSeedEvidence(plan: GuardrailPlan, seed: Project | undefined): GuardrailPlan {
+  if (!seed) return plan;
+  const statuses = { ...plan.statuses };
+  for (const [id, s] of Object.entries(statuses)) {
+    const ev = seed.guardrails.statuses[id]?.evidence;
+    if (s.status === "In place" && !s.evidence && ev) statuses[id] = { ...s, evidence: ev };
+  }
+  return { ...plan, statuses };
+}
+
 export function normalizeProject(saved: Partial<Project>): Project {
   const base = saved.id ? undefined : DEMO_PROJECT;
   // A save with no ID is the phase 1 demo: it gets the demo's written pages.
@@ -205,7 +217,7 @@ export function normalizeProject(saved: Partial<Project>): Project {
     guardrails:
       saved.guardrails === undefined && isDemo && (saved.demoVersion ?? 0) < 6
         ? DEMO_PROJECT.guardrails
-        : normalizeGuardrailPlan(saved.guardrails),
+        : withSeedEvidence(normalizeGuardrailPlan(saved.guardrails), isDemo ? DEMO_PROJECT : saved.caseStudy ? CASE_STUDY_PROJECT : undefined),
     // A demo from before version 7 has no ROI model yet: give it the seeded one.
     roi: saved.roi === undefined && isDemo && (saved.demoVersion ?? 0) < 7 ? DEMO_PROJECT.roi : normalizeRoi(saved.roi),
     targets:

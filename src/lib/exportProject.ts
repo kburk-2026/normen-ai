@@ -197,10 +197,10 @@ function guardrailsToMarkdown(project: Project): string[] {
     plan.higherEd ? "Higher-ed pack: on (marked HE)." : "Higher-ed pack: off.",
     "",
     ...table([
-      ["Phase", "Guardrail", "Required", "Status", "Why not needed"],
+      ["Phase", "Guardrail", "Required", "Status", "Evidence or why not needed"],
       ...GUARDRAILS.map((g) => {
         const st = stateOf(plan, g.id);
-        return [phaseLabelOf(g.phase), isHigherEd(g.id) ? `${g.title} (HE)` : g.title, required.has(g.id) ? "Yes" : "", st.status, st.status === "Not needed" ? st.reason : ""];
+        return [phaseLabelOf(g.phase), isHigherEd(g.id) ? `${g.title} (HE)` : g.title, required.has(g.id) ? "Yes" : "", st.status, st.status === "Not needed" ? st.reason : (st.evidence ?? "")];
       }),
     ]),
   );

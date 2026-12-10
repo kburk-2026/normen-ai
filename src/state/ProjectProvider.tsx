@@ -419,6 +419,8 @@ type ProjectValue = {
   setTierAnswer: (questionId: string, answer: number) => void;
   setGuardrailStatus: (id: string, status: GuardrailStatus) => void;
   setGuardrailReason: (id: string, reason: string) => void;
+  /** C-2: what shows a guardrail is in place. */
+  setGuardrailEvidence: (id: string, evidence: string) => void;
   /** Hide one kind of status prompt for this project (P1-1). */
   keepStatus: (kind: StatusHintKind) => void;
   /** Switch the higher-ed guardrail pack on or off. Logged. */
@@ -546,6 +548,7 @@ export function ProjectScope({ project, children }: { project: Project; children
       setTierAnswer: (questionId, answer) => update((p) => G.setAnswer(p, questionId, answer, today())),
       setGuardrailStatus: (id, status) => update((p) => G.setGuardrailStatus(p, id, status)),
       setGuardrailReason: (id, reason) => update((p) => G.setGuardrailReason(p, id, reason, today())),
+      setGuardrailEvidence: (id, evidence) => update((p) => G.setGuardrailEvidence(p, id, evidence, today())),
       setHigherEd: (on) => update((p) => G.setHigherEd(p, on)),
       keepStatus: (kind) => update((p) => keepStatus(p, kind)),
       setRoi: (roi) => update((p) => addLog({ ...p, roi }, "ROI model edited", `roi:${today()}`)),

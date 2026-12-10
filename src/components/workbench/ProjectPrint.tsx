@@ -443,7 +443,9 @@ function PrintGuardrails() {
                 PHASES.find((p) => p.id === g.phase)?.name ?? g.phase,
                 isHigherEd(g.id) ? `${g.title} (HE)` : g.title,
                 required.has(g.id) ? "Yes" : "",
-                st.status + (st.status === "Not needed" && st.reason ? `: ${st.reason}` : ""),
+                st.status +
+                  (st.status === "Not needed" && st.reason ? `: ${st.reason}` : "") +
+                  (st.status !== "Not needed" && st.evidence ? `. Evidence: ${st.evidence}` : ""),
               ];
             }),
           ]}

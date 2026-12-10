@@ -73,7 +73,13 @@ export const HIGHER_ED_TIER_ADDS: Record<Tier, string[]> = {
 export const GUARDRAIL_STATUSES = ["To do", "In progress", "In place", "Not needed"] as const;
 export type GuardrailStatus = (typeof GUARDRAIL_STATUSES)[number];
 
-export type GuardrailState = { status: GuardrailStatus; /** Why it is not needed. */ reason: string };
+export type GuardrailState = {
+  status: GuardrailStatus;
+  /** Why it is not needed. */
+  reason: string;
+  /** C-2: what shows it is in place, a note or a link. Required for In place. */
+  evidence?: string;
+};
 
 /** A project's tier answers (index into each question's answers) and guardrail statuses. */
 export type GuardrailPlan = {

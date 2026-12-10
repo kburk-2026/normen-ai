@@ -100,14 +100,14 @@ export const CASE_STUDY_PROJECT: Project = {
     // No decisions about people; personal data; employers read the output; costly but caught; every output checked.
     answers: { people: 0, data: 1, audience: 2, harm: 1, review: 0 },
     statuses: {
-      "G-302": { status: "In place", reason: "" },
-      "G-502": { status: "In place", reason: "" },
-      "G-602": { status: "In place", reason: "" },
-      "G-702": { status: "In place", reason: "" },
-      "G-101": { status: "In place", reason: "" },
-      "G-201": { status: "In place", reason: "" },
-      "G-202": { status: "In place", reason: "" },
-      "G-402": { status: "In place", reason: "" },
+      "G-302": { status: "In place", reason: "", evidence: "Described in the project's public case study, linked in its resources" },
+      "G-502": { status: "In place", reason: "", evidence: "Described in the project's public case study, linked in its resources" },
+      "G-602": { status: "In place", reason: "", evidence: "Described in the project's public case study, linked in its resources" },
+      "G-702": { status: "In place", reason: "", evidence: "Described in the project's public case study, linked in its resources" },
+      "G-101": { status: "In place", reason: "", evidence: "Described in the project's public case study, linked in its resources" },
+      "G-201": { status: "In place", reason: "", evidence: "Described in the project's public case study, linked in its resources" },
+      "G-202": { status: "In place", reason: "", evidence: "Described in the project's public case study, linked in its resources" },
+      "G-402": { status: "In place", reason: "", evidence: "Described in the project's public case study, linked in its resources" },
     },
   },
   // No time-saved or cost figures in the sources, so the ROI model starts empty.

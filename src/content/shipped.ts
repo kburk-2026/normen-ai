@@ -14,6 +14,13 @@ export type ShippedEntry = {
 export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
+    kind: "Milestone",
+    label: "C-2",
+    title: "Evidence for guardrails in place",
+    body: "A guardrail can only be marked In place once it has evidence: a short note or a link that shows it is done. The evidence field opens when work starts, clearing it moves the guardrail back to In progress, and print and Markdown export list it. Guardrails marked In place before this change are flagged until evidence is added.",
+  },
+  {
+    date: "2026-12-10",
     kind: "Design",
     label: "P1-8",
     title: "Stages mapped on the home page",

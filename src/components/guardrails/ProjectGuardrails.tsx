@@ -6,7 +6,7 @@ import { GUARDRAIL_LABELS, guardrailsFor, isHigherEd } from "@/content/lifecycle
 import { PHASES } from "@/content/phases";
 import { GUARDRAIL_STATUSES, TIER_QUESTIONS, type GuardrailStatus, type Tier } from "@/content/riskTier";
 import { useProject } from "@/state/ProjectProvider";
-import { coverage, requiredFor, stateOf, tierExplanation } from "@/state/guardrails";
+import { hasEvidence, coverage, requiredFor, stateOf, tierExplanation } from "@/state/guardrails";
 
 export const TIER_PILL: Record<Tier, string> = {
   Low: "bg-steel-bg text-steel-soft",
@@ -22,7 +22,7 @@ export const GUARD_STATUS_PILL: Record<GuardrailStatus, string> = {
 
 /** A project's risk tier questions and the status of every guardrail. */
 export default function ProjectGuardrails() {
-  const { project, setTierAnswer, setGuardrailStatus, setGuardrailReason, setHigherEd } = useProject();
+  const { project, setTierAnswer, setGuardrailStatus, setGuardrailReason, setGuardrailEvidence, setHigherEd } = useProject();
   const plan = project.guardrails;
   const pack = !!plan.higherEd;
   const GUARDRAILS = guardrailsFor(project.track, pack);
@@ -169,12 +169,33 @@ export default function ProjectGuardrails() {
                       onChange={(e) => setGuardrailStatus(g.id, e.target.value as GuardrailStatus)}
                       className={`cursor-pointer rounded-full px-2.5 py-0.5 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-orange ${GUARD_STATUS_PILL[st.status]}`}
                     >
-                      {GUARDRAIL_STATUSES.map((o) => (
-                        <option key={o} className="bg-canvas text-ink">
-                          {o}
-                        </option>
-                      ))}
+                      {GUARDRAIL_STATUSES.map((o) => {
+                        const blocked = o === "In place" && st.status !== "In place" && !hasEvidence(st);
+                        return (
+                          <option key={o} value={o} disabled={blocked} className="bg-canvas text-ink">
+                            {blocked ? "In place (add evidence first)" : o}
+                          </option>
+                        );
+                      })}
                     </select>
+                    {(st.status === "In progress" || st.status === "In place") && (
+                      <label className="block basis-full">
+                        <span className="text-xs text-muted">
+                          Evidence it is in place: a note or a link{st.status === "In progress" ? ". Needed before you mark it In place." : ""}
+                        </span>
+                        <input
+                          value={st.evidence ?? ""}
+                          onChange={(e) => setGuardrailEvidence(g.id, e.target.value)}
+                          placeholder="For example: privacy review signed off, link to the record"
+                          className="mt-1 block w-full rounded-lg border border-line bg-canvas px-3 py-1.5 text-sm placeholder:text-faint focus:border-orange focus:outline-none"
+                        />
+                        {st.status === "In place" && !hasEvidence(st) && (
+                          <span className="mt-1 block text-xs text-tan-soft">
+                            Marked In place before evidence was required. Add it here.
+                          </span>
+                        )}
+                      </label>
+                    )}
                     {st.status === "Not needed" && (
                       <label className="block basis-full">
                         <span className="text-xs text-muted">

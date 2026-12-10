@@ -69,9 +69,13 @@ export function setAnswer(p: Project, questionId: string, answer: number, today:
   return next;
 }
 
+/** C-2: In place needs evidence. */
+export const hasEvidence = (s: GuardrailState) => !!s.evidence?.trim();
+
 export function setGuardrailStatus(p: Project, id: string, status: GuardrailStatus): Project {
   const prev = stateOf(p.guardrails, id);
   if (prev.status === status) return p;
+  if (status === "In place" && !hasEvidence(prev)) return p;
   const plan = { ...p.guardrails, statuses: { ...p.guardrails.statuses, [id]: { ...prev, status } } };
   return addLog(withPlan(p, plan), `Guardrail: ${titleOf(id, p.track)}, ${prev.status} to ${status}`);
 }
@@ -81,6 +85,18 @@ export function setGuardrailReason(p: Project, id: string, reason: string, today
   if (prev.reason === reason) return p;
   const plan = { ...p.guardrails, statuses: { ...p.guardrails.statuses, [id]: { ...prev, reason } } };
   return addLog(withPlan(p, plan), `Guardrail reason edited: ${titleOf(id, p.track)}`, `guard-reason:${id}:${today}`);
+}
+
+/** Evidence edits are logged once a day. Clearing it on an In place guardrail moves it back to In progress. */
+export function setGuardrailEvidence(p: Project, id: string, evidence: string, today: string): Project {
+  const prev = stateOf(p.guardrails, id);
+  if ((prev.evidence ?? "") === evidence) return p;
+  const demote = prev.status === "In place" && !evidence.trim();
+  const state: GuardrailState = { ...prev, evidence: evidence || undefined, ...(demote ? { status: "In progress" as const } : {}) };
+  if (!state.evidence) delete state.evidence;
+  const plan = { ...p.guardrails, statuses: { ...p.guardrails.statuses, [id]: state } };
+  const next = addLog(withPlan(p, plan), `Guardrail evidence edited: ${titleOf(id, p.track)}`, `guard-evidence:${id}:${today}`);
+  return demote ? addLog(next, `Guardrail: ${titleOf(id, p.track)}, In place to In progress (evidence removed)`) : next;
 }
 
 /** Switch the higher-ed pack on or off. Statuses are kept either way, so switching back restores them. */
@@ -105,7 +121,11 @@ export function normalizeGuardrailPlan(raw: unknown): GuardrailPlan {
   for (const g of [...GUARDRAILS, ...HIGHER_ED_GUARDRAILS]) {
     const s = (r.statuses ?? {})[g.id] as Partial<GuardrailState> | undefined;
     if (s && GUARDRAIL_STATUSES.includes(s.status as GuardrailStatus)) {
-      statuses[g.id] = { status: s.status as GuardrailStatus, reason: typeof s.reason === "string" ? s.reason : "" };
+      statuses[g.id] = {
+        status: s.status as GuardrailStatus,
+        reason: typeof s.reason === "string" ? s.reason : "",
+        ...(typeof s.evidence === "string" && s.evidence ? { evidence: s.evidence } : {}),
+      };
     }
   }
   return { answers, statuses, ...(r.higherEd === true ? { higherEd: true } : {}) };
