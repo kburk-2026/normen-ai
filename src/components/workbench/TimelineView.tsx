@@ -172,7 +172,11 @@ export default function TimelineView() {
                       {s.state === "passed" ? (
                         <>
                           {s.end ? `Passed ${formatDate(s.end)}` : "Passed (date not recorded)"}
-                          {s.override && <span className="ml-1 text-orange-soft">(override)</span>}
+                          {s.override && (
+                            <span className="ml-1 text-orange-soft">
+                              (override{s.overrideReason ? `: ${s.overrideReason}` : ""})
+                            </span>
+                          )}
                         </>
                       ) : (
                         <label className="inline-flex items-center gap-1.5">
@@ -284,7 +288,9 @@ function PhaseRow({ s, y, rowH, x, now }: { s: PhaseSpan; y: number; rowH: numbe
       )}
       {s.target && <line x1={x(s.target)} x2={x(s.target)} y1={y + 3} y2={y + rowH - 3} stroke={c} strokeWidth="2" />}
       {s.override && s.end && (
-        <path d={`M${x(s.end)} ${y + 8} l6 7 l-6 7 l-6 -7 Z`} fill="var(--color-orange)" stroke="var(--color-surface)" strokeWidth="1.5" />
+        <path d={`M${x(s.end)} ${y + 8} l6 7 l-6 7 l-6 -7 Z`} fill="var(--color-orange)" stroke="var(--color-surface)" strokeWidth="1.5">
+          <title>{`Passed with an override${s.overrideReason ? `: ${s.overrideReason}` : ""}`}</title>
+        </path>
       )}
       {s.undated && (
         <text x={L_TEXT} y={y + 18} fontSize="11" fill="var(--color-faint)">

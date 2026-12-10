@@ -15,6 +15,13 @@ export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
     kind: "Fix",
+    label: "P1-7",
+    title: "Override reasons on the Timeline",
+    body: "Unlocking a phase without passing already needs a written reason, and print and Markdown export already include it. The Timeline now shows it too: hover the override marker, or read it in the table under the chart.",
+  },
+  {
+    date: "2026-12-10",
+    kind: "Fix",
     label: "P1-6",
     title: "Timeline has its own sidebar link",
     body: "The project sidebar now lists Timeline beside All phases and Board, and highlights it on the Timeline view instead of highlighting All phases.",

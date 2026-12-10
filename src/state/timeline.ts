@@ -17,6 +17,8 @@ export type PhaseSpan = {
   plannedFrom?: string;
   target?: string;
   override: boolean;
+  /** The written reason for an override (P1-7). */
+  overrideReason?: string;
   /** Passed, but before pass dates were recorded (milestone 7), so there is nothing to draw. */
   undated: boolean;
 };
@@ -39,6 +41,7 @@ export function phaseSpans(p: Project, today: string): PhaseSpan[] {
       plannedFrom: state === "current" ? today : state === "locked" ? prevPlanned : undefined,
       target,
       override: passed && p.overrides.some((o) => o.phase === ph.id),
+      overrideReason: passed ? p.overrides.find((o) => o.phase === ph.id)?.reason : undefined,
       undated: passed && !passedAt,
     };
     if (!passed) reached = false;
