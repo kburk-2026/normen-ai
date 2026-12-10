@@ -6,6 +6,7 @@ import { ToolsMenu } from "@/components/projects/ProjectTools";
 import { INCIDENT_STATUSES, SEVERITIES, type AlertLines, type Incident, type IncidentStatus, type Severity } from "@/content/pulse";
 import { formatDate, today } from "@/lib/format";
 import { useProject } from "@/state/ProjectProvider";
+import { phaseState } from "@/state/project";
 import { accuracyFloor, accuracyOver, flaggedOver, pulseSummary, weekStart } from "@/state/pulse";
 import TrendChart from "./TrendChart";
 
@@ -27,6 +28,8 @@ type Undo = { label: string; run: () => void };
 /** A project's Pulse: weekly check-ins with trends and alert lines, and the incident log. */
 export default function ProjectPulse() {
   const { project } = useProject();
+  // P1-9: before Launch the page is dimmed but still editable.
+  const preLaunch = phaseState(project, "launch") === "locked";
   const pulse = project.pulse;
   const s = pulseSummary(pulse);
   const [undo, setUndo] = useState<Undo | null>(null);
@@ -63,7 +66,18 @@ export default function ProjectPulse() {
         How the system is doing in use: one check-in a week, and every incident from report to fix.
       </p>
 
-      {s.weeks === 0 && pulse.incidents.length === 0 && (
+      {preLaunch && (
+        <p className="mt-6 max-w-2xl rounded-2xl bg-surface p-4 text-sm">
+          <span className="font-medium">Starts at Launch.</span>{" "}
+          <span className="text-muted">
+            Pulse tracks the system once people use it. Everything below stays editable if you want to set alert lines early.
+          </span>
+        </p>
+      )}
+
+      <div className={preLaunch ? "opacity-60 transition-opacity focus-within:opacity-100 hover:opacity-100" : undefined}>
+
+      {!preLaunch && s.weeks === 0 && pulse.incidents.length === 0 && (
         <p className="mt-6 max-w-2xl rounded-2xl border border-dashed border-line p-4 text-sm text-muted">
           Nothing logged yet. Start once people are using the system, usually from the Launch phase: log a check-in each week,
           and report anything that went wrong as an incident.
@@ -131,6 +145,7 @@ export default function ProjectPulse() {
           </button>
         </div>
       )}
+      </div>
     </article>
   );
 }

@@ -15,6 +15,13 @@ export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
     kind: "Fix",
+    label: "P1-9",
+    title: "Pulse waits for Launch",
+    body: "Before a project reaches Launch, its Pulse page now says \"Starts at Launch\" and is dimmed. Everything stays editable, and it brightens while you use it, so alert lines can still be set early.",
+  },
+  {
+    date: "2026-12-10",
+    kind: "Fix",
     label: "P1-7",
     title: "Override reasons on the Timeline",
     body: "Unlocking a phase without passing already needs a written reason, and print and Markdown export already include it. The Timeline now shows it too: hover the override marker, or read it in the table under the chart.",
