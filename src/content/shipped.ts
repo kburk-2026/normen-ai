@@ -15,6 +15,13 @@ export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
     kind: "Fix",
+    label: "P1-6",
+    title: "Timeline has its own sidebar link",
+    body: "The project sidebar now lists Timeline beside All phases and Board, and highlights it on the Timeline view instead of highlighting All phases.",
+  },
+  {
+    date: "2026-12-10",
+    kind: "Fix",
     label: "P1-5",
     title: "Tools in one place",
     body: "The Tools menu now sits at the top right of every project page, beside the page path, including All phases, Board and Timeline, where it used to sit in the view toolbar.",

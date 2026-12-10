@@ -19,6 +19,7 @@ import {
   IconListCheck,
   IconLock,
   IconPlus,
+  IconTimeline,
   IconTrash,
 } from "@tabler/icons-react";
 import Mascot from "@/components/Mascot";
@@ -236,8 +237,8 @@ function Sidebar({ route }: { route: Route }) {
             <li>
               <Link
                 href={base}
-                aria-current={route.kind === "list" || route.kind === "timeline" ? "page" : undefined}
-                className={navLink(route.kind === "list" || route.kind === "timeline")}
+                aria-current={route.kind === "list" ? "page" : undefined}
+                className={navLink(route.kind === "list")}
               >
                 <IconLayoutList size={16} aria-hidden /> All phases
               </Link>
@@ -249,6 +250,15 @@ function Sidebar({ route }: { route: Route }) {
                 className={navLink(route.kind === "board")}
               >
                 <IconLayoutKanban size={16} aria-hidden /> Board
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={`${base}/timeline`}
+                aria-current={route.kind === "timeline" ? "page" : undefined}
+                className={navLink(route.kind === "timeline")}
+              >
+                <IconTimeline size={16} aria-hidden /> Timeline
               </Link>
             </li>
             <li>
