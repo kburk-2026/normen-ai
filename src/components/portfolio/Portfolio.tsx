@@ -15,7 +15,7 @@ import { PHASES } from "@/content/phases";
 import { isReady, money, roiResult } from "@/lib/roi";
 import { tierOf } from "@/state/guardrails";
 import { useWorkspace } from "@/state/ProjectProvider";
-import { phaseState } from "@/state/project";
+import { phaseState, suggestPrefix } from "@/state/project";
 import { pulseSummary } from "@/state/pulse";
 
 /** The phase a project is in, or Retired once every checkpoint is passed. */
@@ -147,7 +147,7 @@ function RegisterDialog({ open, onClose }: { open: boolean; onClose: () => void 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    const p = createProject(name.trim(), use.trim(), false, "adopt");
+    const p = createProject(name.trim(), use.trim(), false, "adopt", suggestPrefix(name));
     updateProject(p.id, (x) => registerInUse(x, since, today()));
     close();
     router.push(`/workbench/${p.id}`);

@@ -44,7 +44,7 @@ type WorkspaceValue = {
   projects: Project[];
   getProject: (id: string) => Project | undefined;
   updateProject: (id: string, fn: (p: Project) => Project) => void;
-  createProject: (name: string, blurb: string, fromDemo: boolean, track?: Track) => Project;
+  createProject: (name: string, blurb: string, fromDemo: boolean, track?: Track, idPrefix?: string) => Project;
   /** Build or Adopt. The wording of activities, checkpoints and measures follows it; progress is kept. */
   setProjectTrack: (id: string, track: Track) => void;
   duplicateProject: (id: string) => Project | undefined;
@@ -314,8 +314,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
             ? p
             : addLog({ ...p, track: track === "adopt" ? "adopt" : undefined }, `Project type changed: ${TRACK_LABEL[p.track ?? "build"]} to ${TRACK_LABEL[track]}`),
         ),
-      createProject: (name, blurb, fromDemo, track) => {
-        const p = W.createProject(name, blurb, fromDemo, track);
+      createProject: (name, blurb, fromDemo, track, idPrefix) => {
+        const p = W.createProject(name, blurb, fromDemo, track, idPrefix);
         setProjects((list) => [...list, p]);
         return p;
       },

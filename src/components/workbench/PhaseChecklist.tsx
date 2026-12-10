@@ -5,7 +5,7 @@ import { IconAlertTriangle, IconLock, IconLockOpen, IconShieldCheck } from "@tab
 import { PHASES, STAGES, type PhaseId } from "@/content/phases";
 import { GUARDRAIL_LABELS, guardrailsFor, isHigherEd, lifecycleFor } from "@/content/lifecycle";
 import { useProject } from "@/state/ProjectProvider";
-import { phaseState, type PhaseState } from "@/state/project";
+import { displayId, phaseState, type PhaseState } from "@/state/project";
 import { requiredFor, stateOf, tierOf } from "@/state/guardrails";
 import { GUARD_STATUS_PILL, HigherEdTag } from "@/components/guardrails/ProjectGuardrails";
 import CheckpointPanel from "./CheckpointPanel";
@@ -40,7 +40,7 @@ export default function PhaseChecklist({
         {acts.map((a) => (
           <li key={a.id} className="grid grid-cols-[28px_72px_1fr_auto] items-start gap-3 py-3">
             <StatusButton activity={a} locked={state === "locked"} />
-            <span className="pt-0.5 font-mono text-xs text-faint">{a.id}</span>
+            <span className="pt-0.5 font-mono text-xs text-faint">{displayId(project, a.id)}</span>
             <span>
               <ActivityTitle id={a.id} title={a.title} className="block text-sm" />
               <span className="mt-0.5 block text-sm text-muted">{a.detail}</span>

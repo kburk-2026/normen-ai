@@ -6,7 +6,7 @@ import { PHASES, STAGES, type PhaseId } from "@/content/phases";
 import { lifecycleFor } from "@/content/lifecycle";
 import type { ActivityStatus } from "@/content/demo";
 import { useProject } from "@/state/ProjectProvider";
-import { phaseState } from "@/state/project";
+import { displayId, phaseState } from "@/state/project";
 import StatusButton, { STATUS } from "./StatusButton";
 import { ActivityTitle, isOverdue } from "./ActivityDrawer";
 import { ownerInitials } from "@/state/details";
@@ -70,7 +70,7 @@ export default function BoardView() {
                       <div className="min-w-0 flex-1">
                         <ActivityTitle id={a.id} title={a.title} className="text-sm" />
                         <p className="mt-2 flex flex-wrap items-center gap-1.5">
-                          <span className="font-mono text-[11px] text-faint">{a.id}</span>
+                          <span className="font-mono text-[11px] text-faint">{displayId(project, a.id)}</span>
                           <span className="text-[11px] text-faint">· {phase.name}</span>
                           <span className={`rounded-full px-2 py-0.5 text-[11px] ${STAGES[a.stage].tag}`}>
                             {STAGES[a.stage].label}
@@ -96,7 +96,7 @@ export default function BoardView() {
                               <button
                                 type="button"
                                 onClick={() => setStatus(a.id, left)}
-                                aria-label={`Move ${a.id} ${a.title} to ${STATUS[left].label}`}
+                                aria-label={`Move ${displayId(project, a.id)} ${a.title} to ${STATUS[left].label}`}
                                 className="inline-flex items-center gap-0.5 rounded-full border border-line px-2 py-0.5 text-[11px] text-muted transition-colors hover:text-ink"
                               >
                                 <IconChevronLeft size={12} aria-hidden /> {STATUS[left].label}
@@ -106,7 +106,7 @@ export default function BoardView() {
                               <button
                                 type="button"
                                 onClick={() => setStatus(a.id, right)}
-                                aria-label={`Move ${a.id} ${a.title} to ${STATUS[right].label}`}
+                                aria-label={`Move ${displayId(project, a.id)} ${a.title} to ${STATUS[right].label}`}
                                 className="ml-auto inline-flex items-center gap-0.5 rounded-full border border-line px-2 py-0.5 text-[11px] text-muted transition-colors hover:text-ink"
                               >
                                 {STATUS[right].label} <IconChevronRight size={12} aria-hidden />

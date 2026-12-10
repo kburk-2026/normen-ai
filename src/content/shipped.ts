@@ -14,6 +14,13 @@ export type ShippedEntry = {
 export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
+    kind: "Design",
+    label: "P2-2",
+    title: "Activity IDs per project",
+    body: "New projects get their own activity ID prefix, taken from the project name and editable when you create it: a Course design pilot shows CDP-101 instead of NRM-101. Existing projects keep NRM, and progress is unaffected because the stored IDs do not change.",
+  },
+  {
+    date: "2026-12-10",
     kind: "Milestone",
     label: "C-5",
     title: "Reuse a vendor review",

@@ -28,7 +28,7 @@ import {
   riskLevel,
   type Block,
 } from "@/content/blocks";
-import { criterionMet, metByFit, openCriteria, overrideFor, phaseState } from "@/state/project";
+import { criterionMet, displayId, metByFit, openCriteria, overrideFor, phaseState } from "@/state/project";
 import { formatDate, localDay } from "./format";
 import { hostOf } from "./media";
 import { cautiousInputs, hoursText, isReady, money, paybackText, roiResult, workingLines } from "./roi";
@@ -251,7 +251,7 @@ function checklistToMarkdown(project: Project, phaseId: PhaseId): string[] {
   const { activities: ACTIVITIES, checkpoints: CHECKPOINTS } = lifecycleFor(project.track);
   const out: string[] = [];
   for (const a of ACTIVITIES.filter((x) => x.phase === phaseId)) {
-    out.push(`- ${BOX[project.activities[a.id] ?? "todo"]} ${a.id} ${a.title}`);
+    out.push(`- ${BOX[project.activities[a.id] ?? "todo"]} ${displayId(project, a.id)} ${a.title}`);
     const d = project.details?.[a.id];
     if (!d) continue;
     const facts = [d.owner && `Owner: ${d.owner}`, d.due && `Due: ${formatDate(d.due)}`].filter(Boolean);

@@ -78,6 +78,8 @@ export type Project = {
   status: ProjectStatus;
   /** Status prompts answered with Keep (P1-1). Cleared when the status changes. */
   statusKept?: ("draft-started" | "all-passed" | "complete-open")[];
+  /** P2-2: shown in place of "NRM" in activity IDs, e.g. CDP-101. Set when the project is created. */
+  idPrefix?: string;
   /** C-4: ISO date it was registered as a tool already in use. */
   registeredAt?: string;
   /** True only for the seeded Expense triage demo. */

@@ -3,6 +3,7 @@ import type { Project } from "@/content/demo";
 import { formatDate, localDay } from "@/lib/format";
 import { addLog } from "./log";
 import { lifecycleFor } from "@/content/lifecycle";
+import { displayId } from "./project";
 
 export type SpanState = "passed" | "current" | "locked";
 
@@ -100,7 +101,7 @@ export function timelineEvents(p: Project, today: string): TimelineEvent[] {
     const due = p.details?.[a.id]?.due;
     if (!due) continue;
     const done = (p.activities[a.id] ?? "todo") === "done";
-    out.push({ phase: a.phase, sectionId: "", sectionTitle: "Checklist", date: due, from: "Activity", activityId: a.id, done, overdue: !done && due < today, text: `Due: ${a.id} ${a.title}` });
+    out.push({ phase: a.phase, sectionId: "", sectionTitle: "Checklist", date: due, from: "Activity", activityId: a.id, done, overdue: !done && due < today, text: `Due: ${displayId(p, a.id)} ${a.title}` });
   }
   return out.map((e, i) => ({ e, i })).sort((a, b) => a.e.date.localeCompare(b.e.date) || a.i - b.i).map((x) => x.e);
 }

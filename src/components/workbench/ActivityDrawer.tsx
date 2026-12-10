@@ -9,6 +9,7 @@ import { formatDate, localDay, today } from "@/lib/format";
 import { useProject, useWorkspace } from "@/state/ProjectProvider";
 import { isWebLink, ownerLabel } from "@/state/details";
 import { STATUS } from "./StatusButton";
+import { displayId } from "@/state/project";
 
 /**
  * The activity detail drawer: owner, due date, notes, links and comments.
@@ -80,7 +81,7 @@ function Drawer({ activityId, onClose }: { activityId: string | null; onClose: (
           <div className="flex items-start justify-between gap-3 border-b border-line p-5">
             <div>
               <p className="font-mono text-xs text-faint">
-                {activity.id} · {PHASES.find((p) => p.id === activity.phase)?.name} · {STATUS[statusOf(activity.id)].label}
+                {displayId(project, activity.id)} · {PHASES.find((p) => p.id === activity.phase)?.name} · {STATUS[statusOf(activity.id)].label}
               </p>
               <h2 id="activity-drawer-title" className="mt-1 font-display text-xl font-medium">
                 {activity.title}

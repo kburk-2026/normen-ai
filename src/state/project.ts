@@ -125,6 +125,20 @@ function reword<T>(blocks: T): T {
   return swap(blocks) as T;
 }
 
+/** P2-2: a project's activity ID prefix, 2 to 5 capital letters. */
+export const ID_PREFIX = /^[A-Z]{2,5}$/;
+
+/** Initials of the name, for example "Course design pilot" gives CDP. */
+export function suggestPrefix(name: string): string {
+  const words = name.toUpperCase().replace(/[^A-Z ]/g, " ").split(/\s+/).filter(Boolean);
+  const initials = words.map((w) => w[0]).join("").slice(0, 4);
+  const pick = initials.length >= 2 ? initials : (words[0] ?? "").slice(0, 3);
+  return ID_PREFIX.test(pick) ? pick : "PRJ";
+}
+
+/** The activity ID as this project shows it. Stored IDs stay NRM-xxx, so progress and links never change. */
+export const displayId = (p: Pick<Project, "idPrefix">, id: string) => (p.idPrefix ? id.replace(/^NRM-/, `${p.idPrefix}-`) : id);
+
 /** C-2: a saved demo or case study gets the seed's evidence for guardrails it still has In place without any. */
 function withSeedEvidence(plan: GuardrailPlan, seed: Project | undefined): GuardrailPlan {
   if (!seed) return plan;
@@ -186,6 +200,7 @@ export function normalizeProject(saved: Partial<Project>): Project {
     ...(isDemo ? { demoVersion: DEMO_VERSION } : {}),
     ...(saved.caseStudy === true ? { caseStudy: true } : {}),
     ...(saved.track === "adopt" ? { track: "adopt" as const } : {}),
+    ...(typeof saved.idPrefix === "string" && ID_PREFIX.test(saved.idPrefix) ? { idPrefix: saved.idPrefix } : {}),
     ...(typeof saved.registeredAt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(saved.registeredAt) ? { registeredAt: saved.registeredAt } : {}),
     // Older demo saves were created at midnight UTC, which reads as the day before in the Americas.
     createdAt:

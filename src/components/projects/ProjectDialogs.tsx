@@ -1,5 +1,7 @@
 "use client";
 
+import { ID_PREFIX, suggestPrefix } from "@/state/project";
+
 import TrackChoice from "./TrackChoice";
 import type { Track } from "@/content/lifecycle";
 import { useState } from "react";
@@ -42,7 +44,7 @@ export function ProjectFormDialog({
   onClose: () => void;
   /** When set, the dialog edits this project instead of creating one. */
   editing?: Project;
-  onSubmit: (name: string, blurb: string, fromDemo: boolean, track: Track) => void;
+  onSubmit: (name: string, blurb: string, fromDemo: boolean, track: Track, idPrefix: string) => void;
   /** A line shown when creating, e.g. the shared-workspace data notice. */
   notice?: string;
 }) {
@@ -61,21 +63,24 @@ function ProjectForm({
 }: {
   editing?: Project;
   onClose: () => void;
-  onSubmit: (name: string, blurb: string, fromDemo: boolean, track: Track) => void;
+  onSubmit: (name: string, blurb: string, fromDemo: boolean, track: Track, idPrefix: string) => void;
   notice?: string;
 }) {
   const [track, setTrack] = useState<Track>("build");
   const [name, setName] = useState(editing?.name ?? "");
   const [blurb, setBlurb] = useState(editing?.blurb ?? "");
   const [fromDemo, setFromDemo] = useState(false);
-  const ok = name.trim().length > 0;
+  // P2-2: follows the name until typed in.
+  const [prefix, setPrefix] = useState<string | null>(null);
+  const shownPrefix = prefix ?? suggestPrefix(name);
+  const ok = name.trim().length > 0 && (!!editing || ID_PREFIX.test(shownPrefix));
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         if (!ok) return;
-        onSubmit(name, blurb, fromDemo, track);
+        onSubmit(name, blurb, fromDemo, track, shownPrefix);
         onClose();
       }}
     >
@@ -100,6 +105,23 @@ function ProjectForm({
         placeholder="What should it do, and for whom?"
         className={inputClass}
       />
+      {!editing && (
+        <>
+          <label className="mt-3 block text-sm font-medium" htmlFor="project-prefix">
+            Activity ID prefix
+          </label>
+          <input
+            id="project-prefix"
+            value={shownPrefix}
+            onChange={(e) => setPrefix(e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 5))}
+            aria-describedby="project-prefix-hint"
+            className={`${inputClass} w-32 font-mono`}
+          />
+          <p id="project-prefix-hint" className="mt-1 text-xs text-faint">
+            2 to 5 letters. Activities show as {ID_PREFIX.test(shownPrefix) ? shownPrefix : "ABC"}-101 and so on.
+          </p>
+        </>
+      )}
       {!editing && <TrackChoice value={track} onChange={setTrack} name="new-project-track" />}
       {!editing && (
         <fieldset className="mt-3">

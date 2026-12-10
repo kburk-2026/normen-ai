@@ -4,7 +4,7 @@ import { PHASES } from "@/content/phases";
 import type { ActivityDetail } from "@/content/demo";
 import { guardrailsFor, isHigherEd, lifecycleFor } from "@/content/lifecycle";
 import { useProject } from "@/state/ProjectProvider";
-import { criterionMet, metByFit, openCriteria, overrideFor } from "@/state/project";
+import { criterionMet, displayId, metByFit, openCriteria, overrideFor } from "@/state/project";
 import { fitCheckLine, phaseLabel } from "@/lib/exportProject";
 import { STATUS_ORDER, allMetrics, recordOf, statusCounts, statusOf } from "@/state/scorecard";
 import { pastAlert } from "@/state/pulse";
@@ -83,7 +83,7 @@ export default function ProjectPrint({ withImages }: { withImages: boolean }) {
                   <ul className="mt-1.5">
                     {ACTIVITIES.filter((a) => a.phase === phase.id).map((a) => (
                       <li key={a.id}>
-                        {MARK[statusOf(a.id)]} <span className="font-mono text-[9pt] text-neutral-500">{a.id}</span> {a.title}
+                        {MARK[statusOf(a.id)]} <span className="font-mono text-[9pt] text-neutral-500">{displayId(project, a.id)}</span> {a.title}
                         <PrintDetail d={project.details?.[a.id]} />
                       </li>
                     ))}

@@ -76,7 +76,7 @@ export function parseWorkspace(text: string): Workspace | null {
   }
 }
 
-export function createProject(name: string, blurb: string, fromDemo: boolean, track: Track = "build"): Project {
+export function createProject(name: string, blurb: string, fromDemo: boolean, track: Track = "build", idPrefix?: string): Project {
   const now = new Date().toISOString();
   const base: Project = fromDemo
     ? structuredClone(DEMO_PROJECT)
@@ -114,6 +114,7 @@ export function createProject(name: string, blurb: string, fromDemo: boolean, tr
     isDemo: false,
     caseStudy: undefined,
     track: track === "adopt" ? "adopt" : undefined,
+    idPrefix: idPrefix && /^[A-Z]{2,5}$/.test(idPrefix) ? idPrefix : undefined,
     createdAt: now,
     updatedAt: now,
     demoVersion: undefined,

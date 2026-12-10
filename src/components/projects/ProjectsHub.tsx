@@ -199,8 +199,8 @@ export default function ProjectsHub() {
             : undefined
         }
         onClose={() => setCreating(false)}
-        onSubmit={(name, blurb, fromDemo, track) => {
-          const p = ws.createProject(name, blurb, fromDemo, track);
+        onSubmit={(name, blurb, fromDemo, track, idPrefix) => {
+          const p = ws.createProject(name, blurb, fromDemo, track, idPrefix);
           router.push(`/workbench/${p.id}`);
         }}
       />
