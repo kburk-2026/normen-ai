@@ -15,6 +15,13 @@ export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
     kind: "Milestone",
+    label: "C-4",
+    title: "Register a tool already in use",
+    body: "The Portfolio has a new button for AI tools people already use. Give the tool a name, what it is for and when it started; it becomes an Adopt project in Deliver. The earlier checkpoints are recorded as skipped, with that reason, so their open criteria stay visible to close out after the fact.",
+  },
+  {
+    date: "2026-12-10",
+    kind: "Milestone",
     label: "P1-4",
     title: "Portfolio",
     body: "The all-projects Pulse page is now the Portfolio, in the top bar. It lists every project in the open workspace with its phase, risk tier, yearly net ROI and Pulse, each linking to the project. The old /pulse address takes you there.",

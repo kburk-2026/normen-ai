@@ -174,6 +174,7 @@ export function normalizeProject(saved: Partial<Project>): Project {
     ...(isDemo ? { demoVersion: DEMO_VERSION } : {}),
     ...(saved.caseStudy === true ? { caseStudy: true } : {}),
     ...(saved.track === "adopt" ? { track: "adopt" as const } : {}),
+    ...(typeof saved.registeredAt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(saved.registeredAt) ? { registeredAt: saved.registeredAt } : {}),
     // Older demo saves were created at midnight UTC, which reads as the day before in the Americas.
     createdAt:
       isDemo && saved.createdAt === OLD_DEMO_CREATED
