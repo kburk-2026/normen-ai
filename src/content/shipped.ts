@@ -15,6 +15,13 @@ export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
     kind: "Fix",
+    label: "P2-5",
+    title: "The Console lives at /console",
+    body: "The Project Console's address now matches its name: /console instead of /workbench. Old links and bookmarks still work and land on the same page.",
+  },
+  {
+    date: "2026-12-10",
+    kind: "Fix",
     label: "P2-4",
     title: "Fit Check on phones",
     body: "The Fit Check button now shows in the header on phones, as a short Fit Check button. On narrow screens the main links move to their own row under the logo so nothing is squeezed out.",

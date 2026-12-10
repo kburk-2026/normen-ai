@@ -231,7 +231,7 @@ export default function TimelineView() {
                     </button>
                   ) : (
                     <Link
-                      href={`/workbench/${project.id}/${e.phase}/${e.sectionId}`}
+                      href={`/console/${project.id}/${e.phase}/${e.sectionId}`}
                       className={`text-xs hover:text-orange ${e.overdue ? "text-orange-soft" : "text-faint"}`}
                     >
                       {e.overdue ? "Overdue · " : ""}

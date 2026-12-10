@@ -137,7 +137,7 @@ export function ProjectToolsProvider({
       if (e.key === "[" || e.key === "]") {
         const next = order[e.key === "]" ? i + 1 : i - 1];
         // From All phases or the board, ] opens the first section; [ has nowhere to go.
-        if (next && (i >= 0 || e.key === "]")) router.push(`/workbench/${project.id}/${next.phase}/${next.sectionId}`);
+        if (next && (i >= 0 || e.key === "]")) router.push(`/console/${project.id}/${next.phase}/${next.sectionId}`);
       }
     };
     document.addEventListener("keydown", onKey);
@@ -179,7 +179,7 @@ export function ProjectToolsProvider({
           if (!incoming) return;
           ws.replaceWorkspace(incoming);
           // The open project may not exist in the backup, so go back to the list.
-          router.push("/workbench");
+          router.push("/console");
         }}
       />
       <Dialog open={!!restoreError} onClose={() => setRestoreError("")} title="That file could not be used">

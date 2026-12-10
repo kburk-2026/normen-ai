@@ -181,7 +181,7 @@ export default function ProjectsHub() {
               onEdit={() => setEditing(p)}
               onDuplicate={() => {
                 const copy = ws.duplicateProject(p.id);
-                if (copy) router.push(`/workbench/${copy.id}`);
+                if (copy) router.push(`/console/${copy.id}`);
               }}
               onDelete={() => setDeleting(p)}
               canEdit={ws.cloud?.role !== "viewer"}
@@ -201,7 +201,7 @@ export default function ProjectsHub() {
         onClose={() => setCreating(false)}
         onSubmit={(name, blurb, fromDemo, track, idPrefix) => {
           const p = ws.createProject(name, blurb, fromDemo, track, idPrefix);
-          router.push(`/workbench/${p.id}`);
+          router.push(`/console/${p.id}`);
         }}
       />
       <ProjectFormDialog
@@ -261,7 +261,7 @@ function ProjectCard({
           label={`Actions for ${p.name}`}
           trigger={<IconDotsVertical size={18} aria-hidden />}
           items={[
-            { label: "Open", icon: IconFolderOpen, onSelect: () => router.push(`/workbench/${p.id}`) },
+            { label: "Open", icon: IconFolderOpen, onSelect: () => router.push(`/console/${p.id}`) },
             ...(canEdit
               ? [
                   { label: "Rename and describe", icon: IconPencil, onSelect: onEdit },
@@ -273,7 +273,7 @@ function ProjectCard({
         />
       </div>
       <h2 className="mt-3 font-display text-lg font-medium">
-        <Link href={`/workbench/${p.id}`} className="hover:text-orange-soft focus-visible:text-orange-soft">
+        <Link href={`/console/${p.id}`} className="hover:text-orange-soft focus-visible:text-orange-soft">
           {p.name}
         </Link>
         {(p.isDemo || p.caseStudy) && (

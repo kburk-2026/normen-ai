@@ -69,7 +69,7 @@ src/
 
 **Content is data, not markup.** Every phase, activity and criterion lives once in `src/content/`. The Workbench list, the board, the Field Guide, the Markdown export and the print view all read the same arrays, so a wording change shows up everywhere.
 
-**Projects and routes.** `/workbench` lists every project. A project lives at `/workbench/<id>`, with `/board` for the board view and `/<phase>/<section>` for a section page. Every phase has two fixed sections (Overview and Checklist) and any number of the user's own.
+**Projects and routes.** `/console` lists every project (`/workbench` redirects there). A project lives at `/console/<id>`, with `/board` for the board view and `/<phase>/<section>` for a section page. Every phase has two fixed sections (Overview and Checklist) and any number of the user's own.
 
 **Activity details.** Clicking an activity opens a drawer (`ActivityDrawer.tsx`) for its owner, due date, notes, links and comments, kept in `project.details` by activity ID. Owners show on Board cards and due dates on the Timeline. Normen stores links, not files.
 

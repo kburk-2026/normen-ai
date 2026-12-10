@@ -12,7 +12,7 @@ import { PHASES, STAGES } from "@/content/phases";
 import type { IconComponent } from "@/content/types";
 
 const FEATURES: { href: string; title: string; blurb: string; icon: IconComponent; tone: string }[] = [
-  { href: "/workbench", title: "Project Console", blurb: "List and board views of every phase", icon: IconLayoutKanban, tone: "text-orange" },
+  { href: "/console", title: "Project Console", blurb: "List and board views of every phase", icon: IconLayoutKanban, tone: "text-orange" },
   { href: "/guardrails", title: "Guardrails", blurb: "Privacy, bias and human review", icon: IconShieldCheck, tone: "text-steel-soft" },
   { href: "/scorecard", title: "Scorecard", blurb: "Evaluation metrics and targets", icon: IconGauge, tone: "text-tan" },
   { href: "/portfolio", title: "Portfolio", blurb: "Every project's phase, risk and ROI", icon: IconBriefcase, tone: "text-ink" },
@@ -32,7 +32,7 @@ export default function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/workbench"
+              href="/console"
               className="inline-flex items-center gap-2 rounded-full bg-orange px-5 py-2.5 font-medium text-orange-ink transition-colors hover:bg-orange-soft"
             >
               Open the Project Console <IconArrowRight size={16} aria-hidden />

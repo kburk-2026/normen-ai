@@ -95,7 +95,7 @@ function NotFound({ what }: { what: "project" | "page" }) {
               ? "There is no project here. It may have been deleted, or saved in a different browser."
               : "This page does not exist in this project."}
           </p>
-          <Link href="/workbench" className="mt-3 inline-block text-orange hover:text-orange-soft">
+          <Link href="/console" className="mt-3 inline-block text-orange hover:text-orange-soft">
             All projects
           </Link>
         </div>
@@ -192,7 +192,7 @@ function Sidebar({ route }: { route: Route }) {
       return next;
     });
 
-  const base = `/workbench/${project.id}`;
+  const base = `/console/${project.id}`;
   const navLink = (active: boolean) =>
     `flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors ${active ? "bg-canvas text-ink" : "text-muted hover:text-ink"}`;
 
@@ -211,7 +211,7 @@ function Sidebar({ route }: { route: Route }) {
         </span>
       </button>
       <div id="project-sidebar" className={`${menuOpen ? "mt-2 block" : "hidden"} rounded-2xl bg-surface p-4 md:mt-0 md:block`}>
-        <Link href="/workbench" className="inline-flex items-center gap-1.5 text-muted hover:text-ink">
+        <Link href="/console" className="inline-flex items-center gap-1.5 text-muted hover:text-ink">
           <IconArrowLeft size={16} aria-hidden /> All projects
         </Link>
         <p className="mt-4 font-mono text-[11px] uppercase tracking-wide text-faint">

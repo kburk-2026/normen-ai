@@ -180,7 +180,7 @@ function Result({ answers, track, onStartOver }: { answers: Record<string, numbe
       <div className="mt-6 flex flex-wrap gap-3">
         {r.band === "good" && (
           <Link
-            href="/workbench"
+            href="/console"
             className="inline-flex items-center gap-2 rounded-full bg-orange px-4 py-2 text-sm font-medium text-orange-ink transition-colors hover:bg-orange-soft"
           >
             Open the Project Console <IconArrowRight size={16} aria-hidden />
@@ -218,7 +218,7 @@ function SaveResult({ score, band, capped, track }: { score: number; band: FitBa
     return (
       <p className="mt-6 border-t border-line pt-4 text-sm text-muted">
         To keep this result, create a project in the{" "}
-        <Link href="/workbench" className="text-orange hover:text-orange-soft">
+        <Link href="/console" className="text-orange hover:text-orange-soft">
           Project Console
         </Link>{" "}
         and run the Fit Check from its Tools menu.
@@ -289,7 +289,7 @@ function SaveResult({ score, band, capped, track }: { score: number; band: FitBa
       {savedTo && (
         <p className="mt-2 text-steel-soft">
           Saved to {savedTo.name}.{" "}
-          <Link href={`/workbench/${savedTo.id}/conceive/conceive-checklist`} className="text-orange hover:text-orange-soft">
+          <Link href={`/console/${savedTo.id}/conceive/conceive-checklist`} className="text-orange hover:text-orange-soft">
             See it on the Conceive checkpoint
           </Link>
         </p>

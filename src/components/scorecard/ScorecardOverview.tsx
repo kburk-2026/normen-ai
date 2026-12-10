@@ -25,7 +25,7 @@ export default function ScorecardOverview() {
       ) : projects.length === 0 ? (
         <p className="mt-8 text-sm text-muted">
           No projects yet.{" "}
-          <Link href="/workbench" className="text-orange hover:text-orange-soft">
+          <Link href="/console" className="text-orange hover:text-orange-soft">
             Start one in the Project Console
           </Link>
           .
@@ -37,7 +37,7 @@ export default function ScorecardOverview() {
             return (
               <li key={p.id}>
                 <Link
-                  href={`/workbench/${p.id}/scorecard`}
+                  href={`/console/${p.id}/scorecard`}
                   className="group flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-surface p-4 ring-1 ring-transparent transition-shadow hover:ring-orange"
                 >
                   <span className="min-w-[12rem] flex-1">

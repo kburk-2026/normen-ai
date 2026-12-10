@@ -60,7 +60,7 @@ export default function Portfolio() {
       ) : projects.length === 0 ? (
         <p className="mt-8 text-sm text-muted">
           No projects yet.{" "}
-          <Link href="/workbench" className="text-orange hover:text-orange-soft">
+          <Link href="/console" className="text-orange hover:text-orange-soft">
             Start one in the Project Console
           </Link>
           .
@@ -75,7 +75,7 @@ export default function Portfolio() {
             return (
               <li key={p.id}>
                 <Link
-                  href={`/workbench/${p.id}`}
+                  href={`/console/${p.id}`}
                   className="group grid items-center gap-x-6 gap-y-3 rounded-2xl bg-surface p-4 ring-1 ring-transparent transition-shadow hover:ring-orange sm:grid-cols-[minmax(12rem,1.4fr)_1fr_1fr_1fr_auto]"
                 >
                   <span className="min-w-0">
@@ -150,7 +150,7 @@ function RegisterDialog({ open, onClose }: { open: boolean; onClose: () => void 
     const p = createProject(name.trim(), use.trim(), false, "adopt", suggestPrefix(name));
     updateProject(p.id, (x) => registerInUse(x, since, today()));
     close();
-    router.push(`/workbench/${p.id}`);
+    router.push(`/console/${p.id}`);
   };
   return (
     <Dialog open={open} onClose={close} title="Register a tool already in use">

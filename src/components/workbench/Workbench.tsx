@@ -61,13 +61,13 @@ export default function Workbench({ view }: { view: View }) {
               </button>
             )}
             <div className="inline-flex rounded-full bg-surface p-1 text-sm" role="group" aria-label="View">
-              <ViewLink active={view === "list"} href={`/workbench/${project.id}`}>
+              <ViewLink active={view === "list"} href={`/console/${project.id}`}>
                 <IconLayoutList size={16} aria-hidden /> List
               </ViewLink>
-              <ViewLink active={view === "board"} href={`/workbench/${project.id}/board`}>
+              <ViewLink active={view === "board"} href={`/console/${project.id}/board`}>
                 <IconLayoutKanban size={16} aria-hidden /> Board
               </ViewLink>
-              <ViewLink active={view === "timeline"} href={`/workbench/${project.id}/timeline`}>
+              <ViewLink active={view === "timeline"} href={`/console/${project.id}/timeline`}>
                 <IconTimeline size={16} aria-hidden /> Timeline
               </ViewLink>
             </div>

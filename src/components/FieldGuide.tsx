@@ -25,7 +25,7 @@ const USING: Topic[] = [
     body: (
       <>
         <p>
-          The <Link href="/workbench">Console</Link> lists your projects. Each one is either <b>Building a model</b> or{" "}
+          The <Link href="/console">Console</Link> lists your projects. Each one is either <b>Building a model</b> or{" "}
           <b>Adopting a vendor AI tool</b>; the activities and checks are worded to match, and Tools &gt; Project type
           switches it later.
         </p>

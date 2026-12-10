@@ -74,7 +74,7 @@ export default function PhaseChecklist({
               );
             })}
           </ul>
-          <Link href={`/workbench/${project.id}/guardrails`} className="mt-3 inline-block text-xs text-orange hover:text-orange-soft">
+          <Link href={`/console/${project.id}/guardrails`} className="mt-3 inline-block text-xs text-orange hover:text-orange-soft">
             {tier ? `${tier} tier: update guardrails` : "Set the risk tier"}
           </Link>
         </div>

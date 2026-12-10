@@ -28,7 +28,7 @@ export default function SignIn() {
       const { data, error: e } = await supabase().auth.getSession();
       if (data.session) {
         setStage("done");
-        window.location.replace("/workbench");
+        window.location.replace("/console");
         return;
       }
       if (linkError || e) setError(linkError ? "That sign-in link has expired or was already used. Send a new one." : (e?.message ?? ""));
@@ -67,7 +67,7 @@ export default function SignIn() {
       <p className="mt-3 text-muted">
         Signing in opens the shared workspaces you have been invited to. You don&apos;t need an account to try Normen: projects
         in{" "}
-        <Link href="/workbench" className="text-orange underline underline-offset-2 hover:text-orange-soft">
+        <Link href="/console" className="text-orange underline underline-offset-2 hover:text-orange-soft">
           the Console
         </Link>{" "}
         are saved in this browser.
