@@ -75,7 +75,7 @@ export default function ProjectPulse() {
         </p>
       )}
 
-      <div className={preLaunch ? "opacity-60 transition-opacity focus-within:opacity-100 hover:opacity-100" : undefined}>
+      <div className={preLaunch ? "rounded-xl border border-dashed border-line p-3" : undefined}>
 
       {!preLaunch && s.weeks === 0 && pulse.incidents.length === 0 && (
         <p className="mt-6 max-w-2xl rounded-2xl border border-dashed border-line p-4 text-sm text-muted">

@@ -15,6 +15,13 @@ export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
     kind: "Fix",
+    label: "P2-6",
+    title: "Accessibility pass",
+    body: "Every page was checked for unnamed buttons and links, unlabeled fields, missing image text, duplicate IDs and text contrast. One problem turned up: before Launch, the Pulse page dimmed its content, which made the text too faint to read. It now uses a dashed frame instead, and the text keeps full contrast.",
+  },
+  {
+    date: "2026-12-10",
+    kind: "Fix",
     label: "P2-5",
     title: "The Console lives at /console",
     body: "The Project Console's address now matches its name: /console instead of /workbench. Old links and bookmarks still work and land on the same page.",
