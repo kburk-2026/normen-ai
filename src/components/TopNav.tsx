@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { IconTarget } from "@tabler/icons-react";
 import { usePathname } from "next/navigation";
 import { NAV } from "@/content/nav";
 import Wordmark from "./Wordmark";
@@ -18,8 +19,8 @@ export default function TopNav() {
       >
         Skip to content
       </a>
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3">
-        <Link href="/" aria-label="Normen AI home" className="relative flex shrink-0 items-center pr-[72px]">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-1.5 gap-y-2 px-4 py-3 sm:flex-nowrap sm:gap-4 sm:px-5">
+        <Link href="/" aria-label="Normen AI home" className="relative mr-auto flex shrink-0 items-center pr-[72px] sm:mr-0">
           <Wordmark />
           {/* Norm peeks up over the header's bottom border; the logo is his one standing appearance. */}
           <Image
@@ -32,7 +33,7 @@ export default function TopNav() {
           />
         </Link>
 
-        <nav aria-label="Primary" className="flex flex-1 gap-1 overflow-x-auto text-sm">
+        <nav aria-label="Primary" className="order-last -mx-1 flex w-full gap-1 overflow-x-auto text-sm sm:order-none sm:mx-0 sm:w-auto sm:flex-1">
           {NAV.map(({ href, label, icon: Icon }) => {
             const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
             return (
@@ -53,9 +54,11 @@ export default function TopNav() {
 
         <Link
           href="/fit-check"
-          className="hidden shrink-0 rounded-full bg-orange px-4 py-1.5 text-sm font-medium text-orange-ink transition-colors hover:bg-orange-soft sm:inline-flex"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-orange px-2.5 py-1.5 text-sm font-medium text-orange-ink transition-colors hover:bg-orange-soft sm:gap-1.5 sm:px-4"
         >
-          Run a Fit Check
+          <IconTarget size={16} aria-hidden className="sm:hidden" />
+          <span className="sm:hidden">Fit Check</span>
+          <span className="hidden sm:inline">Run a Fit Check</span>
         </Link>
         <AccountMenu />
       </div>

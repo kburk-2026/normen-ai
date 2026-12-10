@@ -14,6 +14,13 @@ export type ShippedEntry = {
 export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
+    kind: "Fix",
+    label: "P2-4",
+    title: "Fit Check on phones",
+    body: "The Fit Check button now shows in the header on phones, as a short Fit Check button. On narrow screens the main links move to their own row under the logo so nothing is squeezed out.",
+  },
+  {
+    date: "2026-12-10",
     kind: "Design",
     label: "P2-2",
     title: "Activity IDs per project",
