@@ -48,8 +48,8 @@ const USING: Topic[] = [
         </p>
         <p>
           Each phase ends at a checkpoint: a few criteria to tick before the next phase unlocks. If you must go ahead
-          without meeting them, unlock with an override and write down why. The reason is saved on the phase and in the
-          changelog.
+          without meeting them, unlock with an override and write down why. The reason is saved on the phase, the
+          Timeline and the changelog. A saved Fit Check of 70 or above meets the Conceive criterion on AI fit by itself.
         </p>
       </>
     ),
@@ -113,7 +113,8 @@ const USING: Topic[] = [
     body: (
       <p>
         Once the system is in use: weekly check-ins on accuracy, use and flagged outputs, alert lines that show when a
-        number drifts too far, and an incident log.
+        number drifts too far, and an incident log. Before Launch the page is dimmed but stays editable. The Portfolio, in
+        the top bar, lists every project in the workspace with its phase, risk tier, yearly net ROI and Pulse.
       </p>
     ),
   },

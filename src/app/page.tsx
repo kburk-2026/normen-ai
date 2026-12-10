@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   IconArrowRight,
   IconGauge,
-  IconHeartbeat,
+  IconBriefcase,
   IconLayoutKanban,
   IconShieldCheck,
   IconTarget,
@@ -15,7 +15,7 @@ const FEATURES: { href: string; title: string; blurb: string; icon: IconComponen
   { href: "/workbench", title: "Project Console", blurb: "List and board views of every phase", icon: IconLayoutKanban, tone: "text-orange" },
   { href: "/guardrails", title: "Guardrails", blurb: "Privacy, bias and human review", icon: IconShieldCheck, tone: "text-steel-soft" },
   { href: "/scorecard", title: "Scorecard", blurb: "Evaluation metrics and targets", icon: IconGauge, tone: "text-tan" },
-  { href: "/pulse", title: "Pulse", blurb: "Drift, feedback and incidents", icon: IconHeartbeat, tone: "text-ink" },
+  { href: "/portfolio", title: "Portfolio", blurb: "Every project's phase, risk and ROI", icon: IconBriefcase, tone: "text-ink" },
 ];
 
 export default function HomePage() {

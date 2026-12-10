@@ -14,6 +14,13 @@ export type ShippedEntry = {
 export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
+    kind: "Milestone",
+    label: "P1-4",
+    title: "Portfolio",
+    body: "The all-projects Pulse page is now the Portfolio, in the top bar. It lists every project in the open workspace with its phase, risk tier, yearly net ROI and Pulse, each linking to the project. The old /pulse address takes you there.",
+  },
+  {
+    date: "2026-12-10",
     kind: "Fix",
     label: "P1-9",
     title: "Pulse waits for Launch",
