@@ -14,6 +14,13 @@ export type ShippedEntry = {
 export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
+    kind: "Design",
+    label: "P2-3",
+    title: "Hide demos",
+    body: "The Console and the Portfolio have a Hide demos button that takes the demo project and the Career Studio case study out of view. The choice is remembered in this browser. Demos show by default here, and are hidden by default in a shared workspace.",
+  },
+  {
+    date: "2026-12-10",
     kind: "Milestone",
     label: "C-4",
     title: "Register a tool already in use",

@@ -24,6 +24,7 @@ import { PROJECT_STATUSES, type Project, type ProjectStatus } from "@/content/de
 import { formatDate, localDay } from "@/lib/format";
 import { useWorkspace } from "@/state/ProjectProvider";
 import { currentPhaseIndex, parseWorkspace, type Workspace } from "@/state/workspace";
+import { HideDemosButton, isSample, useHideDemos } from "@/state/hideDemos";
 import { DeleteProjectDialog, ProjectFormDialog, RestoreDialog, STATUS_STYLE, downloadBackup } from "./ProjectDialogs";
 
 type Filter = ProjectStatus | "All";
@@ -40,9 +41,11 @@ export default function ProjectsHub() {
   const [restoreError, setRestoreError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
 
+  const [hideDemos, setHideDemos] = useHideDemos();
   const q = query.trim().toLowerCase();
   const shown = ws.projects.filter(
     (p) =>
+      !(hideDemos && isSample(p)) &&
       (filter === "All" || p.status === filter) &&
       (!q || p.name.toLowerCase().includes(q) || p.blurb.toLowerCase().includes(q)),
   );
@@ -140,6 +143,7 @@ export default function ProjectsHub() {
               {s}
             </button>
           ))}
+          <HideDemosButton projects={ws.projects} hide={hideDemos} onChange={setHideDemos} />
         </div>
       </div>
 
@@ -165,7 +169,9 @@ export default function ProjectsHub() {
           </div>
         </div>
       ) : shown.length === 0 ? (
-        <p className="mt-8 text-sm text-muted">No projects match.</p>
+        <p className="mt-8 text-sm text-muted">
+          {hideDemos && ws.projects.every(isSample) ? "Only demos here, and they are hidden." : "No projects match."}
+        </p>
       ) : (
         <ul className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {shown.map((p) => (

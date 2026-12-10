@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { IconArrowRight, IconBriefcase, IconPlus } from "@tabler/icons-react";
 import Dialog from "@/components/ui/Dialog";
 import { today } from "@/lib/format";
+import { HideDemosButton, isSample, useHideDemos } from "@/state/hideDemos";
 import { registerInUse } from "@/state/register";
 import { STATUS_STYLE } from "@/components/projects/ProjectDialogs";
 import { TIER_PILL } from "@/components/guardrails/ProjectGuardrails";
@@ -27,6 +28,8 @@ function phaseOf(p: Project) {
 export default function Portfolio() {
   const { loaded, projects, cloud } = useWorkspace();
   const [registering, setRegistering] = useState(false);
+  const [hideDemos, setHideDemos] = useHideDemos();
+  const shown = projects.filter((p) => !(hideDemos && isSample(p)));
   const canEdit = cloud?.role !== "viewer";
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
@@ -34,6 +37,8 @@ export default function Portfolio() {
         <h1 className="flex items-center gap-2 font-display text-3xl font-medium tracking-tight">
           <IconBriefcase size={26} className="text-orange" aria-hidden /> Portfolio
         </h1>
+        <span className="flex flex-wrap items-center gap-2">
+        <HideDemosButton projects={projects} hide={hideDemos} onChange={setHideDemos} />
         {canEdit && (
           <button
             type="button"
@@ -43,6 +48,7 @@ export default function Portfolio() {
             <IconPlus size={16} aria-hidden /> Register a tool already in use
           </button>
         )}
+        </span>
       </div>
       <RegisterDialog open={registering} onClose={() => setRegistering(false)} />
       <p className="mt-2 max-w-2xl text-muted">
@@ -61,7 +67,8 @@ export default function Portfolio() {
         </p>
       ) : (
         <ul className="mt-8 space-y-3">
-          {projects.map((p) => {
+          {shown.length === 0 && <li className="text-sm text-muted">Only demos here, and they are hidden.</li>}
+          {shown.map((p) => {
             const s = pulseSummary(p.pulse);
             const tier = tierOf(p.guardrails);
             const roi = isReady(p.roi.inputs) ? roiResult(p.roi.inputs) : null;
