@@ -15,6 +15,13 @@ export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
     kind: "Design",
+    label: "P1-8",
+    title: "Stages mapped on the home page",
+    body: "The home page now shows which AI stages each of the seven phases draws on, and every stage chip links to the Field Guide's explanation of the four stages.",
+  },
+  {
+    date: "2026-12-10",
+    kind: "Design",
     label: "P2-3",
     title: "Hide demos",
     body: "The Console and the Portfolio have a Hide demos button that takes the demo project and the Career Studio case study out of view. The choice is remembered in this browser. Demos show by default here, and are hidden by default in a shared workspace.",

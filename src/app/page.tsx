@@ -77,21 +77,43 @@ export default function HomePage() {
                   {phase.name}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-muted">{phase.summary}</p>
+                <p className="mt-2 flex flex-wrap gap-1" aria-label={`${phase.name} draws on`}>
+                  {phase.stages.map((id) => (
+                    <Link
+                      key={id}
+                      href="/field-guide#why-stages"
+                      className={`rounded-full px-2 py-0.5 text-[11px] transition-opacity hover:opacity-80 ${STAGES[id].tag}`}
+                    >
+                      {STAGES[id].label}
+                    </Link>
+                  ))}
+                </p>
               </li>
             );
           })}
         </ol>
-        <ul className="mt-6 flex flex-wrap gap-4 text-xs text-muted" aria-label="AI stages">
-          {Object.values(STAGES).map((stage) => {
-            const Icon = stage.icon;
-            return (
-              <li key={stage.id} className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 ${stage.tag}`}>
-                <Icon size={12} aria-hidden />
-                {stage.label}
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+          <span>Each phase draws on one or more of the four AI stages:</span>
+          <ul className="flex flex-wrap gap-2" aria-label="AI stages">
+            {Object.values(STAGES).map((stage) => {
+              const Icon = stage.icon;
+              return (
+                <li key={stage.id}>
+                  <Link
+                    href="/field-guide#why-stages"
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 transition-opacity hover:opacity-80 ${stage.tag}`}
+                  >
+                    <Icon size={12} aria-hidden />
+                    {stage.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <Link href="/field-guide#why-stages" className="text-orange hover:text-orange-soft">
+            How the stages map to the phases
+          </Link>
+        </div>
       </section>
 
       <section aria-labelledby="features" className="mx-auto max-w-6xl px-5 pt-16">
