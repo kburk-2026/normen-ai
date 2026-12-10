@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { IconDownload, IconLayoutKanban, IconLayoutList, IconPrinter, IconRefresh, IconTimeline } from "@tabler/icons-react";
+import { IconChevronRight, IconDownload, IconLayoutKanban, IconLayoutList, IconPrinter, IconRefresh, IconTimeline } from "@tabler/icons-react";
 import { ACTIVITIES } from "@/content/lifecycle";
 import { projectKind } from "@/content/demo";
 import type { PhaseId } from "@/content/phases";
@@ -25,6 +25,13 @@ export default function Workbench({ view }: { view: View }) {
   return (
     <>
       <div className="print:hidden">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="flex items-center gap-1.5 text-sm text-muted">
+            {project.name} <IconChevronRight size={14} aria-hidden />{" "}
+            <span className="text-ink">{view === "board" ? "Board" : view === "timeline" ? "Timeline" : "All phases"}</span>
+          </p>
+          <ToolsMenu />
+        </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-mono text-xs text-faint">
@@ -64,7 +71,6 @@ export default function Workbench({ view }: { view: View }) {
                 <IconTimeline size={16} aria-hidden /> Timeline
               </ViewLink>
             </div>
-            <ToolsMenu />
           </div>
         </div>
 

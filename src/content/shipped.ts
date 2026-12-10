@@ -15,6 +15,13 @@ export const SHIPPED: ShippedEntry[] = [
   {
     date: "2026-12-10",
     kind: "Fix",
+    label: "P1-5",
+    title: "Tools in one place",
+    body: "The Tools menu now sits at the top right of every project page, beside the page path, including All phases, Board and Timeline, where it used to sit in the view toolbar.",
+  },
+  {
+    date: "2026-12-10",
+    kind: "Fix",
     label: "P1-3",
     title: "Board cards move with arrows",
     body: "Board cards never dragged, so the Board now says so and every card has arrow buttons to move it to the next or previous column. They work from the keyboard, and the status circle still cycles as before.",
