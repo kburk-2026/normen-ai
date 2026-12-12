@@ -13,6 +13,13 @@ export type ShippedEntry = {
 
 export const SHIPPED: ShippedEntry[] = [
   {
+    date: "2026-12-11",
+    kind: "Milestone",
+    label: "C-3",
+    title: "NIST tags on every guardrail",
+    body: "Every guardrail on a project's Guardrails page now shows which function of the NIST AI Risk Management Framework it mainly serves: Govern, Map, Measure or Manage. The higher-ed guardrails are tagged too.",
+  },
+  {
     date: "2026-12-10",
     kind: "Fix",
     label: "P2-6",

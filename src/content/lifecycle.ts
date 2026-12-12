@@ -239,3 +239,32 @@ const PHASE_ORDER: PhaseId[] = ["conceive", "plan", "develop", "qualify", "launc
 export function lifecycleFor(track: Track | undefined): Lifecycle {
   return track === "adopt" ? ADOPT : BUILD;
 }
+
+/**
+ * C-3: the NIST AI RMF 1.0 function each guardrail mainly serves
+ * (Govern, Map, Measure, Manage). Karen confirmed every tag 2026-12-11; a
+ * new guardrail needs a tag she has confirmed too.
+ */
+export type NistFunction = "Govern" | "Map" | "Measure" | "Manage";
+export const NIST_FUNCTION: Record<string, NistFunction> = {
+  "G-101": "Map",
+  "G-102": "Govern",
+  "G-201": "Measure",
+  "G-202": "Map",
+  "G-301": "Measure",
+  "G-302": "Measure",
+  "G-401": "Measure",
+  "G-402": "Measure",
+  "G-501": "Govern",
+  "G-502": "Manage",
+  "G-601": "Manage",
+  "G-602": "Manage",
+  "G-701": "Govern",
+  "G-702": "Manage",
+  "HE-101": "Govern",
+  "HE-102": "Govern",
+  "HE-201": "Govern",
+  "HE-202": "Govern",
+  "HE-203": "Govern",
+  "HE-401": "Measure",
+};

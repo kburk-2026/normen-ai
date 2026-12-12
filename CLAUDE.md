@@ -391,9 +391,9 @@ Karen's approval of a one-line plan before coding.
   - P2-5: route renamed `/workbench` to `/console`, with redirects.
   - P2-6: page audit (names, labels, alt, duplicate ids, contrast) over 18
     pages; the only failure was the P1-9 dimming. axe itself was not run.
-  - C-3: NIST AI RMF tags built on local branch `c3-nist-tags`
-    (`NIST_FUNCTION` in lifecycle.ts), NOT pushed until Karen confirms
-    each tag against the NIST source.
+  - C-3: NIST AI RMF function tag on every guardrail (`NIST_FUNCTION` in
+    lifecycle.ts). Karen confirmed the tags 2026-12-11; ask her before
+    changing one or adding a guardrail.
 - **P1-2 done (checkpoint count).** Karen approved the mockup 2026-12-08.
   `criterionMet(project, id)` in `src/state/project.ts` is the only way to
   read whether a criterion is met: a manual tick, or `metByFit` (C-102 with

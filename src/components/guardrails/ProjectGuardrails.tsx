@@ -1,5 +1,7 @@
 "use client";
 
+import { NIST_FUNCTION } from "@/content/lifecycle";
+
 import { IconChevronRight, IconSchool, IconShieldCheck } from "@tabler/icons-react";
 import { ToolsMenu } from "@/components/projects/ProjectTools";
 import { GUARDRAIL_LABELS, guardrailsFor, isHigherEd } from "@/content/lifecycle";
@@ -153,6 +155,14 @@ export default function ProjectGuardrails() {
                           {GUARDRAIL_LABELS[g.category]}
                         </span>
                         {isHigherEd(g.id) && <HigherEdTag />}
+                        {NIST_FUNCTION[g.id] && (
+                          <span
+                            title={`NIST AI RMF function: ${NIST_FUNCTION[g.id]}`}
+                            className="ml-2 rounded-full border border-line px-2 py-0.5 text-[11px] font-normal text-muted"
+                          >
+                            NIST {NIST_FUNCTION[g.id]}
+                          </span>
+                        )}
                       </p>
                       <p className="text-xs text-muted">{g.detail}</p>
                     </div>
